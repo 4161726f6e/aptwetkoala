@@ -31,4 +31,4 @@ This is a single self-contained `apt-emulation-console.html` file — no build s
 
 ## License
 
-No license specified yet — all rights reserved by default. Add a `LICENSE` file if you want to permit reuse.
+MIT

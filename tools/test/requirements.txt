@@ -1,0 +1,5 @@
+pySigma==2.4.0
+sigma-cli==4.1.2
+pySigma-backend-sqlite==2.3.0
+pysigma-backend-splunk==3.1.0
+PyYAML==6.0.4

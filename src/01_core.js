@@ -38,6 +38,8 @@ const MOTIVES={
   insider:{name:"Insider / Fraudulent Access",sponsor:"Malicious or fraudulently-hired insider, sometimes state-directed revenue generation",severity:"HIGH",goalTxt:"abuse of legitimately granted access for theft, fraud or extortion"}
 };
 const REGIONS=["North America","Western Europe","East Asia","South Asia","Middle East","Latin America","Southeast Asia","Eastern Europe","Oceania","Sub-Saharan Africa"];
+// 'a' or 'an' for the phrase that follows (spelling heuristic, good for this app's own phrases)
+const aan=w=>/^[aeiou]/i.test(String(w).trim())?'an':'a';
 const SOPH_LABEL={2:"Established",3:"Advanced",4:"Advanced+",5:"Elite"};
 
 /* ============ ATT&CK v20 tactic model ============ */

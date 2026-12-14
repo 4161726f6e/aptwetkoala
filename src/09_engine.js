@@ -55,10 +55,14 @@ function resolveConfig(raw){
 }
 
 /* ============ Generation ============ */
+// A step applies to a motivation unless it lists others (mo) or excludes this one (nmo)
+const forMot=(st,m)=>(!st.mo||st.mo.includes(m))&&!(st.nmo&&st.nmo.includes(m));
+// The pattern as this motivation runs it: summary and injects can differ (e.g. espionage on the BEC pattern takes mail, not money)
+function archFor(k,m){const a=ARCH[k];return Object.assign({},a,{key:k,sum:(a.sumBy&&a.sumBy[m])||a.sum,inj:(a.injBy&&a.injBy[m])||a.inj||[]});}
 let CURRENT=null;
 function generate(cfg){
   RND=mulberry32(xmur3([cfg.seedStr,cfg.mot,cfg.arch,cfg.ind,cfg.soph,cfg.region].join('|'))());
-  const M=MOTIVES[cfg.mot],A=ARCH[cfg.arch],I=IND[cfg.ind],soph=cfg.soph;
+  const M=MOTIVES[cfg.mot],A=archFor(cfg.arch,cfg.mot),I=IND[cfg.ind],soph=cfg.soph;
   const codename=pick(ADJ)+" "+pick(ANIM);
   const desig="WK-SIM-"+ri(100,999);
   const aliases=makeAliases();
@@ -96,6 +100,7 @@ function generate(cfg){
   A.phases.forEach((ph,pi)=>{
     if(ph.ot&&!I.ot) return;
     ph.s.forEach(st=>{
+      if(!forMot(st,cfg.mot)) return;
       if(st.ms&&soph<st.ms) return;
       const p=st.p===undefined?1:Math.min(1,st.p+(soph-3)*.08);
       if(!chance(p)) return;
@@ -106,7 +111,7 @@ function generate(cfg){
       const lp=lastPos[t.dom]||0;
       let tac=tacs.find(x=>order.indexOf(x)>=lp)||tacs[0]||order[0];
       lastPos[t.dom]=order.indexOf(tac);
-      steps.push({phase:ph.n,pi,id,nm:t.nm,dom:t.dom,tac,tacNm:tacName(t.dom,tac),a:fill(st.a,tctx),t});
+      steps.push({phase:(ph.nBy&&ph.nBy[cfg.mot])||ph.n,pi,id,nm:t.nm,dom:t.dom,tac,tacNm:tacName(t.dom,tac),a:fill((st.aBy&&st.aBy[cfg.mot])||st.a,tctx),t});
     });
   });
   /* tradecraft extras for higher tiers (stealth hygiene) */
@@ -145,19 +150,19 @@ function buildTabletop(d){
   const days=DWELL[d.arch]||phases.map((_,i)=>i*3);
   const first=d.steps.find(s=>techCov(s.id,d.level).score>=55);
   const rng=mulberry32(xmur3(d.seedStr+'|ttx')());
-  const indInj=[...d.I.inj],genInj=[...IND.generic.inj];
+  const patInj=[...(d.A.inj||[])],indInj=[...d.I.inj],genInj=[...IND.generic.inj];
   const out=phases.map((ph,i)=>{
     const st=d.steps.filter(s=>s.phase===ph);
     const day=days[Math.min(i,days.length-1)]+(i>=days.length?(i-days.length+1)*2:0);
     const detected=st.filter(s=>techCov(s.id,d.level).score>=55);
-    const pool=indInj.length?indInj:genInj;const inj=i>0&&pool.length?pool.splice(Math.floor(rng()*pool.length),1)[0]:null;
+    const pool=indInj.length?indInj:genInj;const inj=i===0?null:patInj.length?patInj.shift():pool.length?pool.splice(Math.floor(rng()*pool.length),1)[0]:null;
     let evidence=detected.length?`${covEff().mode==='custom'||covEff().layer?'With your coverage':'At your maturity'}, ${detected.length} of ${st.length} behaviors here would likely raise an alert (e.g., ${detected[0].nm}).`:`${covEff().mode==='custom'||covEff().layer?'With your coverage':'At your maturity'}, nothing in this phase is likely to alert. Ask: how would you find out?`;
     const q=[];
     if(i===0) q.push("Who owns the decision to isolate systems or disable accounts, and are they reachable out of hours?");
-    if(st.some(s=>/T1566\.004|T1684|T1621|T1556\.006/.test(s.id))) q.push("How does the help desk verify identity before an MFA reset, and who can override it?");
+    if(st.some(s=>/T1566\.004|T1621|T1556\.006/.test(s.id)||(/T1684/.test(s.id)&&d.arch!=='aitm_bec'))) q.push("How does the help desk verify identity before an MFA reset, and who can override it?");
     if(st.some(s=>/T1486|T1485|T1490|T1529/.test(s.id))) q.push("When did you last restore from immutable or offline backups, and how long would the crown jewels take?");
     if(st.some(s=>s.dom==='ics')) q.push("At what point do operators move to manual control, and who authorizes cutting IT/OT connectivity?");
-    if(st.some(s=>/T1657/.test(s.id))) q.push("What is your position on extortion payments, and who must be consulted (counsel, insurer, sanctions screening)?");
+    if(st.some(s=>/T1657/.test(s.id))) q.push(d.arch==='aitm_bec'?"If a payment has gone to the fraudster's account, who calls your bank to ask for a recall, how quickly, and who warns the vendor?":"What is your position on extortion payments, and who must be consulted (counsel, insurer, sanctions screening)?");
     if(st.some(s=>/T1567|T1537|T1041|T1030|T1048/.test(s.id))) q.push("Can you tell what data left, and does that start a regulatory clock?");
     if(!q.length) q.push("What evidence would you collect now, and from which systems?");
     return {phase:ph,day,csf:phaseCSF(i,phases.length),steps:st,inj,evidence,q};

@@ -1,7 +1,8 @@
 /* ============ Your Environment card (v3) ============ */
-function blindSpots(d){
+// Steps scoring below `under` (30 = "Likely missed", 55 = not "Likely detected"; same cut-offs as visLabel)
+function blindSpots(d,under=30){
   const seen=new Set(),out=[];
-  d.steps.forEach((s,i)=>{if(seen.has(s.id))return;seen.add(s.id);const cv=techCov(s.id,d.level);if(cv.score<30)out.push({s,i,cv,fix:fixFor(s.id,d)});});
+  d.steps.forEach((s,i)=>{if(seen.has(s.id))return;seen.add(s.id);const cv=techCov(s.id,d.level);if(cv.score<under)out.push({s,i,cv,fix:fixFor(s.id,d)});});
   return out;
 }
 function envCardHTML(d){
@@ -16,8 +17,12 @@ function envCardHTML(d){
   if(c.link)status=`<div class="env-status link">You are viewing telemetry settings that came with a share link. Your own saved settings are unchanged. <button class="xbtn sm" id="covLinkKeep">Save these as mine</button> <button class="xbtn sm" id="covLinkDrop">Go back to mine</button></div>`;
   else if(COV.layer){const inScen=[...new Set(d.flat.map(s=>s.id))].filter(id=>layerScore(id)!==null).length;
     status=`<div class="env-status">Layer in use: <b>${esc(COV.layer.name)}</b>${COV.layer.domain?' ('+esc(COV.layer.domain)+')':''} · ${COV.layer.n} scored techniques, ${inScen} of ${new Set(d.flat.map(s=>s.id)).size} in this scenario${COV.layer.skipped?' · '+COV.layer.skipped+' entries skipped (no score or not an ATT&amp;CK ID)':''}. Layer scores win over telemetry and the estimate.</div>`;}
-  const bs=blindSpots(d);
-  const bsHTML=bs.length?bs.slice(0,8).map(x=>`<li><b>${String(x.i+1).padStart(2,'0')} ${x.s.id}</b>${esc(x.s.nm)} · ${x.cv.score}% from ${originText(x.cv.origin)}<span><br>To close it, ${esc(x.fix.text)}.</span></li>`).join('')+(bs.length>8?`<li><span>${bs.length-8} more in the Detection Lab below.</span></li>`:''):'<li style="color:var(--jade)">No step in this scenario is likely to be missed with the current settings.</li>';
+  const bs=blindSpots(d),weak=blindSpots(d,55),tune=weak.filter(x=>x.cv.score>=30),nTech=new Set(d.steps.map(s=>s.id)).size;
+  const gapLi=(x,kind)=>`<li><b>${String(x.i+1).padStart(2,'0')} ${x.s.id}</b>${esc(x.s.nm)} · ${kind} · ${x.cv.score}% from ${originText(x.cv.origin)}<span><br>To close it, ${esc(x.fix.text)}.</span></li>`;
+  const shown=[...bs.map(x=>gapLi(x,'likely missed')),...tune.map(x=>gapLi(x,'needs tuning'))];
+  const gapSum=!weak.length?'<li style="color:var(--jade)">Every step in this scenario would likely raise an alert with the current settings.</li>'
+    :`<li class="gapsum"><span>Of ${nTech} technique${nTech===1?'':'s'}, ${nTech-weak.length} would likely alert as things stand, ${tune.length} would need tuning first and ${bs.length} would likely be missed.</span></li>`;
+  const bsHTML=gapSum+shown.slice(0,8).join('')+(shown.length>8?`<li><span>${shown.length-8} more in the Detection Lab below.</span></li>`:'');
   return `<div class="card col-12" id="envCard"><h3>Your Environment<span class="idx">BASIS: ${esc(covBasis(d).toUpperCase())} · STAYS IN THIS BROWSER</span></h3>
     <div class="env-intro">Swap the estimate for what you actually run. Set each telemetry source to what you collect, or import an ATT&amp;CK Navigator layer of your detection coverage (from your SIEM content, DeTT&amp;CT or a vendor). Every score on this page then follows your settings. Settings are saved in this browser only and are never uploaded.</div>
     <div class="env-ctl">
@@ -31,7 +36,7 @@ function envCardHTML(d){
     </div>${status}<div class="env-status" id="covMsg" hidden></div>
     <div class="env-cols"><div><div class="mat-k">Telemetry this scenario relies on</div><div class="env-grid">${rel.map(row).join('')}</div>
       ${other.length?`<details class="env-more"><summary>Other telemetry sources (${other.length})</summary><div class="env-grid">${other.map(row).join('')}</div></details>`:''}</div>
-      <div><div class="mat-k">Blind spots in this scenario (${bs.length})</div><ul class="gaplist">${bsHTML}</ul></div></div></div>`;
+      <div><div class="mat-k">Gaps in this scenario (${weak.length})</div><ul class="gaplist">${bsHTML}</ul></div></div></div>`;
 }
 function covMsg(t,err){const m=document.getElementById('covMsg');if(!m)return;m.hidden=false;m.className='env-status'+(err?' err':'');m.textContent=t;}
 function wireEnv(d){

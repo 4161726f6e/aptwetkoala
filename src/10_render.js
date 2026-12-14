@@ -125,7 +125,7 @@ function render(d){
 <span class="hd">CONF:</span>     ${d.confidence} · First observed ${d.firstSeen}
 
 <span class="hd">SUMMARY</span>
-${d.codename} is a ${SOPH_LABEL[d.soph].toLowerCase()}-tier cluster assessed to conduct ${d.M.goalTxt}, attributed with ${d.confidence.toLowerCase()} confidence to a ${d.M.sponsor.toLowerCase()}. Recent activity concentrates on <span class="tk">${esc(d.I.nm)}</span> organizations in ${d.regions.slice(0,2).join(' and ')}.
+${d.codename} is ${aan(SOPH_LABEL[d.soph])} ${SOPH_LABEL[d.soph].toLowerCase()}-tier cluster assessed to conduct ${d.M.goalTxt}, attributed with ${d.confidence.toLowerCase()} confidence to ${aan(d.M.sponsor)} ${d.M.sponsor.toLowerCase()}. Recent activity concentrates on <span class="tk">${esc(d.I.nm)}</span> organizations in ${d.regions.slice(0,2).join(' and ')}.
 
 <span class="hd">TRADECRAFT</span>
 ${esc(d.A.sum)}
@@ -169,7 +169,7 @@ Estimated visibility across mapped behaviors: ${overall}%. ${firstTxt.replace(/<
     ${matrices}
     <div class="card col-12"><h3>Campaign Playbook<span class="idx" style="color:var(--amber)">${esc(d.A.nm.toUpperCase())}</span></h3><div class="arch-sum">${esc(d.A.sum)}</div><div class="playbook">${pbHTML}</div></div>
     <div class="card col-7"><h3>Emulation Plan<span class="idx">EXECUTE TOP-DOWN · VISIBILITY AT L${d.level}</span></h3><div class="plan">${plan}</div></div>
-    <div class="card col-5"><h3>Arsenal<span class="idx">${d.custom.length+d.dual.length} ENTRIES</span></h3>${arsenal}
+    <div class="card col-5"><h3>Arsenal<span class="idx">${d.custom.length+d.dual.length} ${d.custom.length+d.dual.length===1?'ENTRY':'ENTRIES'}</span></h3>${arsenal}
       <h3 style="margin-top:22px">Target Environment<span class="idx">${esc(d.I.pfx)}</span></h3>
       <div class="envlist"><div><span>Crown jewels</span>${esc(d.I.jewels.join(' · '))}</div><div><span>Edge</span>${esc(d.env.edge)}</div><div><span>Identity</span>${esc(d.env.idp)}</div><div><span>SaaS / data</span>${esc(d.env.saas)}</div>${d.I.ot?`<div><span>OT</span>${esc(d.env.ot)}</div>`:''}<div><span>Lab domain</span>${esc(d.I.dom)}</div></div></div>
     <div class="card col-12" id="scCard"><h3>Exercise Scorecard<span class="idx">RED AND BLUE RESULTS · ${d.steps.length} STEPS · SAVED IN THIS BROWSER</span></h3>${scorecardHTML(d)}</div>

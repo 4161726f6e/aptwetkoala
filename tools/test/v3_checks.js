@@ -26,7 +26,7 @@ module.exports.run=async function({page,textProblems}){
   ok(E('techCov(CURRENT.flat[0].id,1,null,true).score')===E('Math.round(Math.max(...T(CURRENT.flat[0].id).src.map(k=>srcAvail(1,k,true)))*(DET[CURRENT.flat[0].id]?1:.6)*100)'),'ladder stays on the maturity estimate');
   E(`SRC_KEYS.forEach(k=>COV.src[k]=0);covSave();rerender();`);
   ok(E('blindSpots(CURRENT).length')===ID.length,'nothing collected: every technique is a blind spot');
-  ok(E('document.querySelectorAll("#envCard .gaplist li").length')===Math.min(8,ID.length)+(ID.length>8?1:0),'blind spot list shows up to 8 plus a count');
+  ok(E('document.querySelectorAll("#envCard .gaplist li").length')===1+Math.min(8,ID.length)+(ID.length>8?1:0),'gap list shows a summary, up to 8 gaps and a count');
   ok(E('uplift(CURRENT.flat.map(s=>s.id),3).length')>0,'uplift suggests sources in custom mode');
   // text checks in custom mode
   textProblems(E(`(()=>{const w=document.createTreeWalker(document.getElementById('content'),NodeFilter.SHOW_TEXT);const a=[];while(w.nextNode())a.push(w.currentNode.nodeValue);return a.join(' ¦ ');})()`)).forEach(p=>fails.push('custom mode text: '+p));

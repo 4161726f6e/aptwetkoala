@@ -55,9 +55,11 @@ const c=H.E('CURRENT');const restored=c&&[c.seedStr,c.mot,c.arch,c.ind,c.level,c
 if(restored!=='abc,financial,ransom_esxi,healthcare,2,4,Western Europe')fails.push(['hash','','','share link restored '+restored]);
 const errs=P.errs.concat(H.errs);
 const v3=require('./v3_checks.js');
+const v31=require('./v31_checks.js');
 v3.run({page,textProblems}).then(r=>{
   r.fails.forEach(f=>fails.push(['v3','','',f]));r.errs.forEach(e=>errs.push(e));
-  console.log(`scenarios ${runs}, failures ${fails.length}, script errors ${errs.length}, rules written ${rules.length}, v3 checks ${r.n}`);
+  const r31=v31.run({page,textProblems});r31.fails.forEach(f=>fails.push(['v3.1','','',f]));r31.errs.forEach(e=>errs.push(e));
+  console.log(`scenarios ${runs}, failures ${fails.length}, script errors ${errs.length}, rules written ${rules.length}, v3 checks ${r.n}, v3.1 checks ${r31.n}`);
   fails.slice(0,25).forEach(f=>console.log('  FAIL',f.join(' | ')));errs.slice(0,5).forEach(e=>console.log('  ERROR',e));
   process.exit(fails.length||errs.length?1:0);
 });

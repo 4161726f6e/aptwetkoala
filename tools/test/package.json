@@ -1,0 +1,13 @@
+{
+  "name": "wetkoala-tests",
+  "private": true,
+  "description": "Release checks for the WetKoala console",
+  "scripts": {
+    "page": "node run.js",
+    "kql": "node kql_check.js"
+  },
+  "dependencies": {
+    "@kusto/language-service-next": "12.4.1",
+    "jsdom": "31.3.0"
+  }
+}

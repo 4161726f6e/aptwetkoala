@@ -40,6 +40,23 @@ function matrixHTML(d,dom){
   });
   return m;
 }
+/* Roles and tabs: the same dossier, opened where each team starts */
+const ROLES={
+  red:{nm:'Red team',line:'Run the plan top-down, then take it to Caldera or Atomic Red Team.',tab:'plan',tabs:['plan','overview'],order:['red','exercise','blue'],col:'var(--ember)'},
+  blue:{nm:'Blue team',line:'Check what you would see, test the rules on the sample logs and close the gaps.',tab:'detect',tabs:['detect','exercise'],order:['blue','exercise','red'],col:'var(--cyan)'},
+  purple:{nm:'Purple lead',line:'Run each step with both teams and score it as you go.',tab:'exercise',tabs:['plan','detect','exercise'],order:['exercise','red','blue'],col:'var(--violet)'},
+  teach:{nm:'Instructor',line:'Set the scenario, run the tabletop and the detection challenge, then share the link.',tab:'exercise',tabs:['overview','exercise','report'],order:['exercise','blue','red'],col:'var(--jade)'}
+};
+const TABS=[['overview','Overview'],['plan','Plan'],['detect','Detect'],['exercise','Exercise'],['report','Report']];
+let ROLE=null,TAB='overview';
+function roleLoad(){try{const r=localStorage.getItem('wk_role');if(r&&ROLES[r])ROLE=r;}catch(e){}if(ROLE)TAB=ROLES[ROLE].tab;}
+function roleSet(r,keepTab){ROLE=ROLES[r]?r:null;try{if(ROLE)localStorage.setItem('wk_role',ROLE);else localStorage.removeItem('wk_role');}catch(e){}if(ROLE&&!keepTab)TAB=ROLES[ROLE].tab;paintRoles();}
+function paintRoles(){const intro=document.getElementById('intro');if(intro)intro.classList.toggle('hide',!!CURRENT);const box=document.getElementById('roles');if(!box)return;box.classList.toggle('compact',!!CURRENT);box.querySelectorAll('[data-role]').forEach(b=>{const on=b.dataset.role===ROLE;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false');});}
+function fillIntro(){const n={ind:Object.keys(IND).length,arch:Object.keys(ARCH).length,tech:Object.keys(TECH).length,det:Object.keys(DET).length,mat:Object.keys(MATURITY).length,dom:Object.keys(DOMAINS).length};
+  document.querySelectorAll('#intro [data-n]').forEach(el=>{const v=n[el.dataset.n];if(Number.isFinite(v))el.textContent=String(v);});}
+function tabSet(t,scroll){if(!TABS.some(x=>x[0]===t))return;TAB=t;document.querySelectorAll('#content [data-tab]').forEach(b=>{const on=b.dataset.tab===t;b.classList.toggle('on',on);b.setAttribute('aria-selected',on?'true':'false');});
+  document.querySelectorAll('#content [data-panel]').forEach(p=>p.classList.toggle('on',p.dataset.panel===t));
+  if(scroll){const bar=document.querySelector('#content .tabbar');if(bar&&bar.getBoundingClientRect&&bar.getBoundingClientRect().top<0&&bar.scrollIntoView)try{bar.scrollIntoView({block:'start'});}catch(e){}}}
 function render(d){
   if(EX.key!==exScenarioKey(d))exLoad(d);
   document.getElementById('empty').style.display='none';
@@ -50,24 +67,22 @@ function render(d){
   const aliasChips=d.aliases.map(a=>`<span class="chip k">${a}</span>`).join('');
   const matrices=d.domains.map(dom=>`<div class="card col-12"><h3>ATT&amp;CK ${DOMAINS[dom].nm} Matrix<span class="idx">v${ATTACK_VERSION} · ${d.flat.filter(s=>s.dom===dom).length} TECHNIQUES · BORDER = VISIBILITY AT L${d.level}</span></h3>
       <div class="matrix-scroll"><div class="matrix">${matrixHTML(d,dom)}</div></div></div>`).join('');
-  /* campaign playbook (phases of the archetype) */
+  /* emulation plan, grouped by the pattern's phases (was Playbook + Plan) */
   const phases=[...new Set(d.steps.map(s=>s.phase))];
-  const pbHTML=phases.map((ph,i)=>{
-    const st=d.steps.filter(s=>s.phase===ph);
-    const mits=[...new Set(st.flatMap(s=>s.t.mit))].slice(0,4);
-    return `<div class="phase-card"><div class="ph-h"><span class="ph-n">${String(i+1).padStart(2,'0')}</span><span class="ph-nm">${esc(ph)}</span></div>
-      <div class="ph-b">${st.map(s=>esc(s.a)).join(' ')}</div>
-      <div class="ph-ttps">${st.map(s=>`<a class="pbttp" href="${attackURL(s.id)}" target="_blank" rel="noopener">${s.id}</a>`).join('')}</div>
-      <div class="ph-line det"><span class="k">Detect</span><span>${esc(st[0].t.det)}</span></div>
-      <div class="ph-line mit"><span class="k">Mitigate</span><span>${mits.map(m=>`<a href="${mitURL(m)}" target="_blank" rel="noopener">${m}</a> ${esc(MIT[m]||'')}`).join(' · ')}</span></div></div>`;
-  }).join('');
-  /* emulation plan */
-  const plan=d.steps.map((s,i)=>{
-    const cv=techCov(s.id,d.level),v=visLabel(cv.score);
+  const stepHTML=s=>{
+    const i=d.steps.indexOf(s),cv=techCov(s.id,d.level),v=visLabel(cv.score);
     const ref=hasAtomic(s.id)?`<a class="steplink" href="${atomicURL(s.id)}" target="_blank" rel="noopener">⚛ Atomic test</a>`:`<span class="steplink off">no Atomic test</span>`;
-    return `<div class="step"><div class="num">${String(i+1).padStart(2,'0')}</div><div class="body"><div class="phase">${esc(s.phase)} · ${s.tacNm}${s.dom!=='enterprise'?' · '+DOMAINS[s.dom].nm:''}</div>
+    return `<div class="step"><div class="num">${String(i+1).padStart(2,'0')}</div><div class="body"><div class="phase">${s.tacNm}${s.dom!=='enterprise'?' · '+DOMAINS[s.dom].nm:''}</div>
       <div class="act">${esc(s.nm)}</div><div class="det">${esc(s.a)} <a class="tcode" href="${attackURL(s.id)}" target="_blank" rel="noopener">${s.id} ↗</a> ${ref}
       <span class="vis" style="color:${v.c};border-color:${v.c}" title="${cv.score}% from ${originText(cv.origin)}">${v.t}</span>${cv.origin!=='maturity'?`<span class="orig">${originText(cv.origin)}</span>`:''}</div></div></div>`;
+  };
+  const plan=phases.map((ph,pi)=>{
+    const st=d.steps.filter(s=>s.phase===ph);
+    const mits=[...new Set(st.flatMap(s=>s.t.mit))].slice(0,4);
+    return `<div class="pphase"><div class="ph-h"><span class="ph-n">${String(pi+1).padStart(2,'0')}</span><span class="ph-nm">${esc(ph)}</span><span class="ph-cnt">${st.length} ${st.length===1?'step':'steps'}</span></div>
+      <div class="plan">${st.map(stepHTML).join('')}</div>
+      <div class="ph-lines"><div class="ph-line det"><span class="k">Detect</span><span>${esc(st[0].t.det)}</span></div>
+      <div class="ph-line mit"><span class="k">Mitigate</span><span>${mits.map(m=>`<a href="${mitURL(m)}" target="_blank" rel="noopener">${m}</a> ${esc(MIT[m]||'')}`).join(' · ')}</span></div></div></div>`;
   }).join('');
   let arsenal='';
   d.custom.forEach(t=>{arsenal+=`<div class="tool"><div class="ti" style="color:var(--violet)">EXE</div><div style="flex:1"><div class="tn">${t.n} <small>${t.tag}</small></div><div class="tc">${t.kind} (fictional)</div></div><span class="pill custom">Custom</span></div>`;});
@@ -138,7 +153,16 @@ ${d.custom.length?'Custom capabilities: '+d.custom.map(x=>x.n).join(', ')+'. ':'
 Estimated visibility across mapped behaviors: ${overall}%. ${firstTxt.replace(/<[^>]+>/g,'')}
 
 <span class="hd">— END OF ASSESSMENT · FICTIONAL ACTOR · FOR EXERCISES ONLY —</span>`;
+  const R=ROLE?ROLES[ROLE]:null;
+  const XG={
+    red:['Emulate','For the red team',`<button class="xbtn" id="xAtomic">${dl()} Atomic Test Plan</button><button class="xbtn" id="xCaldera">${dl()} Caldera Adversary (YAML)</button>NAVBTNS<button class="xbtn" id="xCsvT">${dl()} TTP Table (CSV)</button>`],
+    blue:['Detect','For the blue team',`<button class="xbtn" id="xSigma">${dl()} Sigma Rule Pack</button><button class="xbtn" id="xLogs">${dl()} Sample Logs (NDJSON)</button><button class="xbtn" id="xWork">${dl()} Detection Worksheet</button><button class="xbtn" id="xCsvI">${dl()} IOCs (CSV)</button><button class="xbtn" id="xIoc">${cp()} Copy IOCs (defanged)</button>`],
+    exercise:['Exercise and report','For everyone in the room',`<button class="xbtn" id="xTTX">${dl()} Tabletop Exercise</button><button class="xbtn" id="xReport">${cp()} Copy Intel Report</button><button class="xbtn" id="xJson">${dl()} Full Dossier (JSON)</button>`]
+  };
   const navBtns=d.domains.map(dom=>`<button class="xbtn" data-nav="${dom}">${dl()} Navigator: ${DOMAINS[dom].nm}</button>`).join('');
+  const xGroups=(R?R.order:['red','blue','exercise']).map((k,n)=>`<div class="xg${R&&n===0?' mine':''}"><div class="xg-h">${XG[k][0]}<small>${R&&n===0?'Your role':XG[k][1]}</small></div><div class="xg-b">${XG[k][2].replace('NAVBTNS',navBtns)}</div></div>`).join('');
+  const tabHint={overview:`${d.flat.length} techniques`,plan:`${d.steps.length} steps`,detect:`${overall}% visible`,exercise:`${tt.phases.length} phases`,report:`${d.iocs.length} IOCs`};
+  const tabBar=`<div class="tabbar" role="tablist" aria-label="Dossier sections">${TABS.map(([k,nm])=>`<button class="tab${R&&R.tabs.includes(k)?' sug':''}" role="tab" data-tab="${k}" aria-selected="false">${nm}<small>${tabHint[k]}</small></button>`).join('')}</div>`;
   c.innerHTML=`
   <div class="casefile"><div class="cf-top"><div>
     <span class="desig" style="display:block;font-family:var(--mono);font-size:12px;letter-spacing:3px;color:var(--amber);text-transform:uppercase;margin-bottom:10px">${d.desig} · SYNTHETIC ADVERSARY DOSSIER</span>
@@ -152,14 +176,12 @@ Estimated visibility across mapped behaviors: ${overall}%. ${firstTxt.replace(/<
       <div class="gauge">${ringSVG(overall,covColor(overall))}<div class="gtxt"><div class="lbl">Your Visibility</div><div class="val">${overall}%<small>${esc(covBasis(d))}</small></div></div></div>
     </div>
     <div class="exportbar" style="margin-top:20px">
-      <button class="xbtn" id="xShare">${cp()} Copy share link</button>${navBtns}
-      <button class="xbtn" id="xSigma">${dl()} Sigma Rule Pack</button><button class="xbtn" id="xWork">${dl()} Detection Worksheet</button>
-      <button class="xbtn" id="xTTX">${dl()} Tabletop Exercise</button><button class="xbtn" id="xAtomic">${dl()} Atomic Test Plan</button>
-      <button class="xbtn" id="xCaldera">${dl()} Caldera Adversary (YAML)</button><button class="xbtn" id="xJson">${dl()} Full Dossier (JSON)</button>
-      <button class="xbtn" id="xLogs">${dl()} Sample Logs (NDJSON)</button><button class="xbtn" id="xCsvT">${dl()} TTP Table (CSV)</button><button class="xbtn" id="xCsvI">${dl()} IOCs (CSV)</button>
-      <button class="xbtn" id="xIoc">${cp()} Copy IOCs (defanged)</button><button class="xbtn" id="xReport">${cp()} Copy Intel Report</button>
+      <button class="xbtn primary" id="xShare">${cp()} Copy share link</button>
+      <details class="xmenu"><summary class="xbtn">${dl()} Export<span class="caret">▾</span></summary><div class="xgroups">${xGroups}</div></details>
+      ${R?`<span class="roleline" style="--rc:${R.col}"><b>${R.nm}:</b> ${esc(R.line)}</span>`:''}
     </div></div>
-  <div class="grid">
+  ${tabBar}
+  <div class="grid panel" data-panel="overview" role="tabpanel">
     <div class="card col-6"><h3>Diamond Model<span class="idx">ADVERSARY · CAPABILITY · INFRA · VICTIM</span></h3><div class="diamond">
       <div class="dq"><div class="t">Adversary</div><div class="v">${d.codename}<small>${d.M.sponsor}</small></div></div>
       <div class="dq"><div class="t">Capability</div><div class="v">${d.custom.length} custom · ${d.dual.length} dual-use<small>${esc([...d.custom.map(x=>x.n),...d.dual.map(x=>x.n)].slice(0,4).join(', '))}</small></div></div>
@@ -167,30 +189,38 @@ Estimated visibility across mapped behaviors: ${overall}%. ${firstTxt.replace(/<
       <div class="dq"><div class="t">Victim</div><div class="v">${esc(d.I.nm)}<small>Crown jewel: ${esc(d.jewel)}</small></div></div></div></div>
     <div class="card col-6 infra"><h3>C2 Infrastructure<span class="idx">SIMULATED</span></h3>${infraGraph(d)}</div>
     ${matrices}
-    <div class="card col-12"><h3>Campaign Playbook<span class="idx" style="color:var(--amber)">${esc(d.A.nm.toUpperCase())}</span></h3><div class="arch-sum">${esc(d.A.sum)}</div><div class="playbook">${pbHTML}</div></div>
-    <div class="card col-7"><h3>Emulation Plan<span class="idx">EXECUTE TOP-DOWN · VISIBILITY AT L${d.level}</span></h3><div class="plan">${plan}</div></div>
-    <div class="card col-5"><h3>Arsenal<span class="idx">${d.custom.length+d.dual.length} ${d.custom.length+d.dual.length===1?'ENTRY':'ENTRIES'}</span></h3>${arsenal}
-      <h3 style="margin-top:22px">Target Environment<span class="idx">${esc(d.I.pfx)}</span></h3>
-      <div class="envlist"><div><span>Crown jewels</span>${esc(d.I.jewels.join(' · '))}</div><div><span>Edge</span>${esc(d.env.edge)}</div><div><span>Identity</span>${esc(d.env.idp)}</div><div><span>SaaS / data</span>${esc(d.env.saas)}</div>${d.I.ot?`<div><span>OT</span>${esc(d.env.ot)}</div>`:''}<div><span>Lab domain</span>${esc(d.I.dom)}</div></div></div>
-    <div class="card col-12" id="scCard"><h3>Exercise Scorecard<span class="idx">RED AND BLUE RESULTS · ${d.steps.length} STEPS · SAVED IN THIS BROWSER</span></h3>${scorecardHTML(d)}</div>
     <div class="card col-5"><h3>Targeted Sectors<span class="idx">RELATIVE PRIORITY</span></h3><div class="bars">${sectorBars}</div><h3 style="margin-top:20px">Geography</h3><div class="geo">${geoChips}</div></div>
     <div class="card col-7"><h3>Regulatory Clocks<span class="idx">${esc(d.I.nm.toUpperCase())}</span></h3><ul class="reglist">${regRows}</ul><div class="pyr-note">${REG_DISCLAIMER}</div></div>
-    <div class="card col-8"><h3>Campaign Narrative<span class="idx">INTEL REPORT</span></h3><div class="report">${report}</div></div>
-    <div class="card col-4"><h3>Indicators of Compromise<span class="idx">FICTITIOUS</span></h3><table class="ioc"><thead><tr><th>Type</th><th>Value</th></tr></thead><tbody>${iocRows}</tbody></table>
-      <div style="font-family:var(--mono);font-size:10px;color:var(--faint);margin-top:12px;line-height:1.6">Defanged. IPv4 from RFC 5737, IPv6 from RFC 3849 (2001:db8::/32), ASNs from RFC 5398, reserved TLDs (RFC 2606), 555-01xx fictional numbers. Never resolves to live infrastructure.</div></div>
+  </div>
+  <div class="grid panel" data-panel="plan" role="tabpanel">
+    <div class="card col-12"><h3>Emulation Plan<span class="idx" style="color:var(--amber)">${esc(d.A.nm.toUpperCase())} · EXECUTE TOP-DOWN · VISIBILITY AT L${d.level}</span></h3><div class="arch-sum">${esc(d.A.sum)}</div><div class="pplan">${plan}</div></div>
+    <div class="card col-6"><h3>Arsenal<span class="idx">${d.custom.length+d.dual.length} ${d.custom.length+d.dual.length===1?'ENTRY':'ENTRIES'}</span></h3>${arsenal}</div>
+    <div class="card col-6"><h3>Target Environment<span class="idx">${esc(d.I.pfx)}</span></h3>
+      <div class="envlist"><div><span>Crown jewels</span>${esc(d.I.jewels.join(' · '))}</div><div><span>Edge</span>${esc(d.env.edge)}</div><div><span>Identity</span>${esc(d.env.idp)}</div><div><span>SaaS / data</span>${esc(d.env.saas)}</div>${d.I.ot?`<div><span>OT</span>${esc(d.env.ot)}</div>`:''}<div><span>Lab domain</span>${esc(d.I.dom)}</div></div></div>
+  </div>
+  <div class="grid panel" data-panel="detect" role="tabpanel">
+    ${envCardHTML(d)}
     <div class="card col-12" style="border-color:rgba(63,192,138,.3)"><h3 style="color:var(--jade)">Defender Maturity · L${d.level} ${L.nm}<span class="idx">${L.csf} · ${L.cmm}</span></h3>
       <div class="mat-grid"><div><div class="mat-k">Typical team</div><div class="mat-v">${esc(L.team)}</div><div class="mat-k">Typical tooling</div><div class="mat-v">${esc(L.tools)}</div><div class="mat-k">Right exercise for this level</div><div class="mat-v">${esc(L.exercise)}</div></div>
       <div><div class="mat-k">Coverage of this campaign by maturity level</div><div class="bars ladder">${ladder}</div></div>
       <div><div class="mat-k">Highest-value telemetry investments from L${d.level}</div><ul class="gaplist uplift">${upHTML}</ul></div></div>
       <div class="pyr-note">Model: each behavior's visibility is the best of its telemetry sources' typical availability at that level, discounted 40% where no packaged rule exists. It is a planning heuristic, not a measurement. Validate with the emulation plan.</div></div>
-    ${envCardHTML(d)}
     <div class="card col-5"><h3>Coverage by Tactic<span class="idx">${covActive()?'YOUR COVERAGE':'AT L'+d.level}</span></h3><div class="cov-top">${ringSVG(overall,covColor(overall))}<div><div class="cov-big">${overall}%</div><div class="cov-sub">estimated visibility of<br>this campaign (${esc(covBasis(d))})</div></div></div><div class="bars" style="margin-top:16px">${covBars}</div></div>
     <div class="card col-7"><h3>Pyramid of Pain<span class="idx">WHERE DETECTION HURTS THE ADVERSARY MOST</span></h3><div class="pyramid">${pyrHTML}</div>
       <div class="pyr-note">Detections on <b style="color:var(--jade)">TTPs</b> and <b>tools</b> force the adversary to retool; those on <b style="color:var(--ember)">hashes, IPs and domains</b> are trivially swapped.</div></div>
-    <div class="card col-12"><h3>Tabletop Exercise<span class="idx">${tt.phases.length} PHASES · NIST CSF 2.0 FUNCTIONS</span></h3><div class="tt-first">${firstTxt}</div><div class="tt">${ttHTML}</div></div>
     <div class="card col-12"><h3>Detection Lab<span class="idx">${d.steps.length} STEPS · ${d.steps.filter(s=>DET[s.id]).length} WITH PACKAGED RULES</span></h3><div class="lab-note" style="margin:-4px 0 12px">Test the rules without a live attack: <b>Sample Logs (NDJSON)</b> in the export bar has events for every packaged rule in this scenario. Events marked <code>wk_expect: fire</code> should match the rule and <code>wk_expect: quiet</code> are near misses that should not. Each Sigma rule is run against its own events before every release.</div><div class="lablist">${lab}</div></div>
+  </div>
+  <div class="grid panel" data-panel="exercise" role="tabpanel">
+    <div class="card col-12" id="scCard"><h3>Exercise Scorecard<span class="idx">RED AND BLUE RESULTS · ${d.steps.length} STEPS · SAVED IN THIS BROWSER</span></h3>${scorecardHTML(d)}</div>
+    <div class="card col-12"><h3>Tabletop Exercise<span class="idx">${tt.phases.length} PHASES · NIST CSF 2.0 FUNCTIONS</span></h3><div class="tt-first">${firstTxt}</div><div class="tt">${ttHTML}</div></div>
     <div class="card col-12"><h3>Detection Challenge<span class="idx">IDENTIFY THE TECHNIQUE FROM ITS TELEMETRY</span></h3><div id="chGame"></div></div>
-  </div>`;
+  </div>
+  <div class="grid panel" data-panel="report" role="tabpanel">
+    <div class="card col-8"><h3>Campaign Narrative<span class="idx">INTEL REPORT</span></h3><div class="report">${report}</div></div>
+    <div class="card col-4"><h3>Indicators of Compromise<span class="idx">FICTITIOUS</span></h3><table class="ioc"><thead><tr><th>Type</th><th>Value</th></tr></thead><tbody>${iocRows}</tbody></table>
+      <div style="font-family:var(--mono);font-size:10px;color:var(--faint);margin-top:12px;line-height:1.6">Defanged. IPv4 from RFC 5737, IPv6 from RFC 3849 (2001:db8::/32), ASNs from RFC 5398, reserved TLDs (RFC 2606), 555-01xx fictional numbers. Never resolves to live infrastructure.</div></div>
+  </div>
+`;
   requestAnimationFrame(()=>{document.querySelectorAll('.bf').forEach(b=>b.style.width=b.dataset.w+'%');});
   const fn=s=>d.codename.replace(/ /g,'_')+'_'+s;
   document.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>download(navigatorLayer(d,b.dataset.nav),fn(b.dataset.nav+'_navigator.json'),'Navigator layer downloaded'));
@@ -206,6 +236,9 @@ Estimated visibility across mapped behaviors: ${overall}%. ${firstTxt.replace(/<
   document.getElementById('xCsvI').onclick=()=>download(iocCSV(d),fn('iocs.csv'),'IOC CSV downloaded','text/csv');
   document.getElementById('xIoc').onclick=()=>copy(d.iocs.map(x=>x.t+': '+x.v).join('\n'),'IOCs copied');
   document.getElementById('xReport').onclick=()=>copy(document.querySelector('.report').innerText,'Intel report copied');
+  document.querySelectorAll('#content [data-tab]').forEach(b=>b.onclick=()=>tabSet(b.dataset.tab,true));
+  document.querySelectorAll('#content .xmenu .xg-b .xbtn').forEach(b=>b.addEventListener('click',()=>{const m=b.closest('.xmenu');if(m)m.open=false;}));
+  tabSet(TAB);paintRoles();
   wireEnv(d);wireScorecard(d);
   initChallenge(d);
 }

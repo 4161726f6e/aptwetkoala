@@ -391,27 +391,29 @@
   @media(max-width:900px){.env-cols{grid-template-columns:1fr}}
   @media(max-width:620px){.tt-row{grid-template-columns:1fr}.reglist li,.envlist div{grid-template-columns:1fr}}
 
-/* role start */
-.roles{margin-top:22px;background:linear-gradient(180deg,var(--panel-2),var(--panel));border:1px solid var(--line);border-radius:var(--r);padding:18px 20px}
-.roles-h{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap;margin-bottom:14px}
-.roles-h b{font-family:var(--disp);font-size:15px;font-weight:600}
-.roles-h span{color:var(--muted);font-size:13px}
-.role-list{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-.role{--rc:var(--amber);text-align:left;background:var(--ink);border:1px solid var(--line);border-radius:var(--r-sm);padding:14px 15px 14px 18px;color:var(--text);cursor:pointer;position:relative;transition:.15s;font:inherit}
-.role::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:3px;background:var(--rc);opacity:.55}
-.role b{display:block;font-family:var(--disp);font-size:14.5px;font-weight:600;margin-bottom:5px;color:var(--rc)}
-.role span{display:block;font-size:12.5px;line-height:1.5;color:var(--muted)}
-.role:hover{border-color:var(--rc)}
-.role.on{border-color:var(--rc);background:color-mix(in srgb,var(--rc) 9%,var(--ink));box-shadow:0 0 0 1px var(--rc) inset}
-.role.on::before{opacity:1}
-.roles.compact{padding:10px 14px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+/* role start: a separate step, not part of the summary above it */
+.roles{position:relative;margin-top:40px;background:var(--ink);border:1px solid rgba(245,166,35,.45);border-radius:var(--r);padding:30px 22px 22px;box-shadow:0 0 0 4px rgba(245,166,35,.06)}
+.roles-tag{position:absolute;top:-12px;left:20px;font-family:var(--mono);font-size:10.5px;letter-spacing:1.6px;text-transform:uppercase;color:var(--ink);background:var(--amber);border-radius:20px;padding:4px 12px;font-weight:600}
+.roles-h{display:flex;flex-direction:column;gap:4px;margin-bottom:18px}
+.roles-h b{font-family:var(--disp);font-size:22px;font-weight:600;line-height:1.15}
+.roles-h>span:last-child{color:var(--muted);font-size:13.5px;max-width:72ch}
+.role-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.role{--rc:var(--amber);text-align:left;background:var(--panel-2);border:1px solid var(--line);border-top:3px solid var(--rc);border-radius:var(--r-sm);padding:14px 15px 15px;color:var(--text);cursor:pointer;position:relative;transition:.15s;font:inherit;min-height:44px}
+.role b{display:block;font-family:var(--disp);font-size:15px;font-weight:600;margin-bottom:5px;color:var(--rc)}
+.role>span{display:block;font-size:12.5px;line-height:1.5;color:var(--muted)}
+.role:hover{border-color:var(--rc);transform:translateY(-1px)}
+.role:focus-visible{outline:2px solid var(--rc);outline-offset:2px}
+.role.on{border-color:var(--rc);background:color-mix(in srgb,var(--rc) 12%,var(--panel-2));box-shadow:0 0 0 1px var(--rc) inset}
+.roles.compact{margin-top:22px;padding:10px 14px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;box-shadow:none;border-color:var(--line)}
+.roles.compact .roles-tag{display:none}
 .roles.compact .roles-h{margin:0}
-.roles.compact .roles-h span{display:none}
+.roles.compact .roles-h>span:last-child{display:none}
 .roles.compact .roles-h b{font-family:var(--mono);font-size:10.5px;letter-spacing:1.6px;text-transform:uppercase;color:var(--faint);font-weight:500}
 .roles.compact .role-list{display:flex;gap:8px;flex-wrap:wrap}
-.roles.compact .role{padding:7px 13px;border-radius:20px}
-.roles.compact .role::before,.roles.compact .role span{display:none}
+.roles.compact .role{padding:7px 13px;border-radius:20px;border-top-width:1px;min-height:0}
+.roles.compact .role>span{display:none}
 .roles.compact .role b{margin:0;font-size:12.5px}
+@media(prefers-reduced-motion:reduce){.role:hover{transform:none}}
 /* tabs */
 .tabbar{position:sticky;top:0;z-index:20;display:flex;gap:4px;margin-top:18px;padding:6px;background:rgba(11,14,20,.92);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:var(--r);overflow-x:auto}
 .tab{flex:1;min-width:110px;background:none;border:1px solid transparent;border-radius:var(--r-sm);padding:9px 12px;color:var(--muted);cursor:pointer;font-family:var(--disp);font-size:14px;font-weight:600;text-align:left;position:relative;transition:.15s}
@@ -520,7 +522,7 @@
   </section>
 
   <section class="roles" id="roles" aria-label="Choose your role">
-    <div class="roles-h"><b>Who is this for?</b><span>Pick a role and the dossier opens where that team starts. You can switch any time, and every section stays one tab away.</span></div>
+    <div class="roles-h"><span class="roles-tag">Start here</span><b>Who is this for?</b><span>Pick a role and the dossier opens where that team starts. You can switch any time, and every section stays one tab away.</span></div>
     <div class="role-list">
       <button class="role" data-role="red" style="--rc:var(--ember)" aria-pressed="false"><b>Red team</b><span>Run the plan step by step and export it to Caldera or Atomic Red Team.</span></button>
       <button class="role" data-role="blue" style="--rc:var(--cyan)" aria-pressed="false"><b>Blue team</b><span>See what you would catch, test the rules on sample logs and close the gaps.</span></button>

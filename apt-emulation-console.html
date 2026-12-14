@@ -449,6 +449,27 @@
 .ph-lines{border-top:1px dashed var(--line-soft);margin-top:2px;padding-top:6px}
 @media(max-width:900px){.role-list{grid-template-columns:1fr 1fr}.xgroups{grid-template-columns:1fr;width:min(420px,92vw)}.roleline{border-left:0;padding-left:0}.tab{min-width:96px}}
 @media(max-width:620px){.role-list{grid-template-columns:1fr}}
+
+/* intro summary */
+.intro{margin-top:22px;border:1px solid var(--line);border-radius:var(--r);padding:24px 24px 20px;background:radial-gradient(120% 140% at 0% 0%,rgba(245,166,35,.10),transparent 55%),radial-gradient(120% 140% at 100% 100%,rgba(79,209,224,.09),transparent 55%),linear-gradient(180deg,var(--panel-2),var(--panel))}
+.intro.hide{display:none}
+.intro-h h2{font-family:var(--disp);font-size:clamp(20px,2.6vw,28px);line-height:1.12;font-weight:600;margin:0 0 8px;max-width:30ch}
+.intro-h p{margin:0;color:var(--muted);font-size:14.5px;max-width:72ch}
+.flow{list-style:none;margin:22px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;position:relative;counter-reset:st}
+.flow::before{content:"";position:absolute;left:10%;right:10%;top:27px;height:2px;background:linear-gradient(90deg,var(--amber),var(--ember),var(--cyan),var(--violet),var(--jade));opacity:.45}
+.stage{--sc:var(--amber);position:relative;text-align:center;padding:0 4px}
+.st-ico{display:grid;place-items:center;width:56px;height:56px;margin:0 auto 12px;border-radius:50%;background:var(--ink);border:1.5px solid var(--sc);color:var(--sc);box-shadow:0 0 0 6px color-mix(in srgb,var(--sc) 10%,transparent);position:relative;z-index:1}
+.st-ico svg{width:26px;height:26px}
+.stage b{display:block;font-family:var(--disp);font-size:15px;font-weight:600;color:var(--sc);margin-bottom:4px}
+.stage>span:last-child{display:block;font-size:12.5px;line-height:1.5;color:var(--muted)}
+.istats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:22px;padding-top:18px;border-top:1px solid var(--line-soft)}
+.istats div{display:flex;flex-direction:column;gap:2px}
+.istats b{font-family:var(--disp);font-size:26px;font-weight:600;line-height:1;color:var(--text)}
+.istats span{font-size:12px;color:var(--faint);line-height:1.35}
+@media(max-width:900px){.flow{grid-template-columns:1fr;gap:12px}.flow::before{left:27px;right:auto;top:28px;bottom:28px;width:2px;height:auto;background:linear-gradient(var(--amber),var(--ember),var(--cyan),var(--violet),var(--jade))}
+  .stage{display:grid;grid-template-columns:56px 1fr;column-gap:14px;text-align:left;align-items:center}.st-ico{margin:0;grid-row:span 2}.stage b{margin:0;align-self:end}.stage>span:last-child{align-self:start}
+  .istats{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:16px}}
+@media(max-width:520px){.intro{padding:18px 16px}.istats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -478,6 +499,25 @@
       <div id="stStamp">AWAITING GENERATION</div>
     </div>
   </header>
+
+  <section class="intro" id="intro" aria-label="What WetKoala provides">
+    <div class="intro-h"><h2>One synthetic adversary, everything a purple-team exercise needs</h2><p>Generate a realistic, fictional campaign, then take it from plan to detection to debrief. Nothing you enter leaves this browser.</p></div>
+    <ol class="flow">
+      <li class="stage" style="--sc:var(--amber)"><span class="st-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1M5.6 18.4l2.1-2.1m8.6-8.6 2.1-2.1"/><circle cx="12" cy="12" r="3.2"/></svg></span><b>Generate</b><span>A fictional threat actor built for your industry, region and defender maturity, from one reproducible seed.</span></li>
+      <li class="stage" style="--sc:var(--ember)"><span class="st-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h3m4 0h9M4 12h9m4 0h3M4 18h5m4 0h7"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="11" cy="18" r="2"/></svg></span><b>Plan</b><span>A step-by-step emulation plan mapped to MITRE ATT&amp;CK, ready for Caldera or Atomic Red Team.</span></li>
+      <li class="stage" style="--sc:var(--cyan)"><span class="st-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 7.9 7.5 9.5 4.3-1.6 7.5-4.9 7.5-9.5V6L12 3Z"/><path d="m8.8 12.2 2.3 2.3 4.3-4.6"/></svg></span><b>Detect</b><span>What you would likely see, Sigma, KQL and SPL rules, and sample logs to test them on.</span></li>
+      <li class="stage" style="--sc:var(--violet)"><span class="st-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h5M8 17h3"/><path d="m14.5 16 1.5 1.5 3-3"/></svg></span><b>Exercise</b><span>A red and blue scorecard, tabletop injects with regulatory clocks, and a detection challenge.</span></li>
+      <li class="stage" style="--sc:var(--jade)"><span class="st-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/></svg></span><b>Report</b><span>An intel report, fictitious IOCs and ATT&amp;CK Navigator layers to share afterwards.</span></li>
+    </ol>
+    <div class="istats">
+      <div><b data-n="ind">17</b><span>industries</span></div>
+      <div><b data-n="arch">14</b><span>campaign patterns</span></div>
+      <div><b data-n="tech">184</b><span>ATT&amp;CK techniques</span></div>
+      <div><b data-n="det">57</b><span>packaged detection rules</span></div>
+      <div><b data-n="mat">5</b><span>defender maturity levels</span></div>
+      <div><b data-n="dom">3</b><span>ATT&amp;CK domains: Enterprise, ICS, Mobile</span></div>
+    </div>
+  </section>
 
   <section class="roles" id="roles" aria-label="Choose your role">
     <div class="roles-h"><b>Who is this for?</b><span>Pick a role and the dossier opens where that team starts. You can switch any time, and every section stays one tab away.</span></div>
@@ -2505,7 +2545,9 @@ const TABS=[['overview','Overview'],['plan','Plan'],['detect','Detect'],['exerci
 let ROLE=null,TAB='overview';
 function roleLoad(){try{const r=localStorage.getItem('wk_role');if(r&&ROLES[r])ROLE=r;}catch(e){}if(ROLE)TAB=ROLES[ROLE].tab;}
 function roleSet(r,keepTab){ROLE=ROLES[r]?r:null;try{if(ROLE)localStorage.setItem('wk_role',ROLE);else localStorage.removeItem('wk_role');}catch(e){}if(ROLE&&!keepTab)TAB=ROLES[ROLE].tab;paintRoles();}
-function paintRoles(){const box=document.getElementById('roles');if(!box)return;box.classList.toggle('compact',!!CURRENT);box.querySelectorAll('[data-role]').forEach(b=>{const on=b.dataset.role===ROLE;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false');});}
+function paintRoles(){const intro=document.getElementById('intro');if(intro)intro.classList.toggle('hide',!!CURRENT);const box=document.getElementById('roles');if(!box)return;box.classList.toggle('compact',!!CURRENT);box.querySelectorAll('[data-role]').forEach(b=>{const on=b.dataset.role===ROLE;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false');});}
+function fillIntro(){const n={ind:Object.keys(IND).length,arch:Object.keys(ARCH).length,tech:Object.keys(TECH).length,det:Object.keys(DET).length,mat:Object.keys(MATURITY).length,dom:Object.keys(DOMAINS).length};
+  document.querySelectorAll('#intro [data-n]').forEach(el=>{const v=n[el.dataset.n];if(Number.isFinite(v))el.textContent=String(v);});}
 function tabSet(t,scroll){if(!TABS.some(x=>x[0]===t))return;TAB=t;document.querySelectorAll('#content [data-tab]').forEach(b=>{const on=b.dataset.tab===t;b.classList.toggle('on',on);b.setAttribute('aria-selected',on?'true':'false');});
   document.querySelectorAll('#content [data-panel]').forEach(p=>p.classList.toggle('on',p.dataset.panel===t));
   if(scroll){const bar=document.querySelector('#content .tabbar');if(bar&&bar.getBoundingClientRect&&bar.getBoundingClientRect().top<0&&bar.scrollIntoView)try{bar.scrollIntoView({block:'start'});}catch(e){}}}
@@ -3084,7 +3126,7 @@ function populate(){
   const m=document.getElementById('maturity');m.innerHTML=[1,2,3,4,5].map(l=>`<option value="${l}"${l===3?' selected':''}>L${l} · ${MATURITY[l].nm}</option>`).join('');
 }
 function boot(){
-  covLoad();roleLoad();
+  covLoad();roleLoad();fillIntro();
   document.querySelectorAll('#roles [data-role]').forEach(b=>b.addEventListener('click',()=>{roleSet(b.dataset.role);if(CURRENT)rerender();}));
   paintRoles();
   populate();

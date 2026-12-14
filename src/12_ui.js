@@ -25,7 +25,7 @@ function populate(){
   const m=document.getElementById('maturity');m.innerHTML=[1,2,3,4,5].map(l=>`<option value="${l}"${l===3?' selected':''}>L${l} · ${MATURITY[l].nm}</option>`).join('');
 }
 function boot(){
-  covLoad();roleLoad();
+  covLoad();roleLoad();fillIntro();
   document.querySelectorAll('#roles [data-role]').forEach(b=>b.addEventListener('click',()=>{roleSet(b.dataset.role);if(CURRENT)rerender();}));
   paintRoles();
   populate();

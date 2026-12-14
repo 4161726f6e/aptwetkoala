@@ -1,5 +1,5 @@
 /* ============ Controls, permalink and boot ============ */
-function hashParams(d,forShare){const p=new URLSearchParams({s:d.seedStr,m:d.mot,a:d.arch,i:d.ind,l:d.level,t:d.soph,r:d.region});
+function hashParams(d,forShare){const p=new URLSearchParams({s:d.seedStr,m:d.mot,a:d.arch,i:d.ind,l:d.level,t:d.soph,r:d.region});if(ROLE)p.set('role',ROLE);
   /* Your telemetry goes in a link only when you opted in; imported layers never do. */
   if(COV_LINK)p.set('c',covEncode(COV_LINK));else if(forShare&&COV.share&&COV.mode==='custom')p.set('c',covEncode(COV.src));return p.toString();}
 function shareURL(d){return location.origin+location.pathname+'#'+hashParams(d,true);}
@@ -8,6 +8,7 @@ function readControls(){const v=id=>document.getElementById(id).value;return {s:
 function setControls(c){const set=(id,v)=>{const el=document.getElementById(id);if(el&&[...el.options||[]].some(o=>o.value==v))el.value=v;else if(el&&id==='seed')el.value=v||'';};set('seed',c.s);set('motive',c.m);set('arch',c.a);set('industry',c.i);set('maturity',c.l);set('soph',c.t);set('region',c.r);}
 function run(raw){
   const cfg=resolveConfig(raw);
+  if(raw.role&&ROLES[raw.role])roleSet(raw.role);
   COV_LINK=raw.c?covDecode(String(raw.c)):null;
   generate(cfg);
   document.getElementById('seedUsed').textContent='Seed used: '+cfg.seedStr;
@@ -24,7 +25,9 @@ function populate(){
   const m=document.getElementById('maturity');m.innerHTML=[1,2,3,4,5].map(l=>`<option value="${l}"${l===3?' selected':''}>L${l} · ${MATURITY[l].nm}</option>`).join('');
 }
 function boot(){
-  covLoad();
+  covLoad();roleLoad();
+  document.querySelectorAll('#roles [data-role]').forEach(b=>b.addEventListener('click',()=>{roleSet(b.dataset.role);if(CURRENT)rerender();}));
+  paintRoles();
   populate();
   document.getElementById('gen').addEventListener('click',()=>run(readControls()));
   document.getElementById('seed').addEventListener('keydown',e=>{if(e.key==='Enter')run(readControls());});

@@ -2,7 +2,8 @@
 /* WetKoala end-to-end check in jsdom.
    - Generates every industry x campaign pattern x 3 seeds (cycling maturity) and exercises every export.
    - Fails on script errors, "undefined"/"NaN" in the page, and doubled words such as "the the".
-   - Writes out/rules.json (every packaged rule with its Sigma, KQL, SPL and sample events) and
+   - Runs the v3, v3.1 and v4 (evasion variants) checks.
+   - Writes out/rules.json (every packaged rule with its Sigma, KQL, SPL, sample events, variants and any hardened rule) and
      out/caldera.json for the Python checks.
    Usage: node tools/test/run.js            (from the repo root, after python3 tools/build.py) */
 const {JSDOM,VirtualConsole}=require('jsdom');
@@ -44,9 +45,9 @@ for(const i of inds)for(const a of arcs)for(const s of ['alpha','b7','zz9']){
     runs++;
   }catch(e){fails.push([i,a,s,String(e.stack||e).slice(0,300)]);}
 }
-// every packaged rule, with its sample events, from one fixed scenario
+// every packaged rule, with its sample events and every variant (tier 5), from one fixed scenario
 E(`document.getElementById('seed').value='val';document.getElementById('industry').value='finance';document.getElementById('arch').value='auto';document.getElementById('gen').click();`);
-const rules=E(`Object.keys(DET).map(id=>({id,sigma:buildSigma(id,CURRENT),corr:buildCorr(id,CURRENT),kql:fill(DET[id].kql,CURRENT.ctx),spl:fill(DET[id].spl,CURRENT.ctx),events:(typeof ruleEvents==='function'?ruleEvents(id,CURRENT,Date.UTC(2026,0,5,14)):[])}))`);
+const rules=E(`Object.keys(DET).map(id=>({id,sigma:buildSigma(id,CURRENT),corr:buildCorr(id,CURRENT),kql:fill(DET[id].kql,CURRENT.ctx),spl:fill(DET[id].spl,CURRENT.ctx),hard:(typeof HARD!=='undefined'&&HARD[id])?buildSigma(id,CURRENT,true):null,events:(typeof ruleEvents==='function'?ruleEvents(id,CURRENT,Date.UTC(2026,0,5,14),{soph:5}):[])}))`);
 fs.writeFileSync(path.join(outDir,'rules.json'),JSON.stringify(rules,null,1));
 fs.writeFileSync(path.join(outDir,'caldera.json'),JSON.stringify(cald));
 // a share link restores the same scenario
@@ -56,10 +57,12 @@ if(restored!=='abc,financial,ransom_esxi,healthcare,2,4,Western Europe')fails.pu
 const errs=P.errs.concat(H.errs);
 const v3=require('./v3_checks.js');
 const v31=require('./v31_checks.js');
+const v4=require('./v4_checks.js');
 v3.run({page,textProblems}).then(r=>{
   r.fails.forEach(f=>fails.push(['v3','','',f]));r.errs.forEach(e=>errs.push(e));
   const r31=v31.run({page,textProblems});r31.fails.forEach(f=>fails.push(['v3.1','','',f]));r31.errs.forEach(e=>errs.push(e));
-  console.log(`scenarios ${runs}, failures ${fails.length}, script errors ${errs.length}, rules written ${rules.length}, v3 checks ${r.n}, v3.1 checks ${r31.n}`);
+  const r4=v4.run({page,textProblems});r4.fails.forEach(f=>fails.push(['v4','','',f]));r4.errs.forEach(e=>errs.push(e));
+  console.log(`scenarios ${runs}, failures ${fails.length}, script errors ${errs.length}, rules written ${rules.length}, v3 checks ${r.n}, v3.1 checks ${r31.n}, v4 checks ${r4.n}`);
   fails.slice(0,25).forEach(f=>console.log('  FAIL',f.join(' | ')));errs.slice(0,5).forEach(e=>console.log('  ERROR',e));
   process.exit(fails.length||errs.length?1:0);
 });
